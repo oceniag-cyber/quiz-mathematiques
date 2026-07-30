@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Géométrie analytique | Mathématique SN4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --board:#1f3d2e;
+  --board-dark:#152b20;
+  --board-light:#2c503c;
+  --chalk-white:#f5f3e7;
+  --chalk-yellow:#f4d35e;
+  --chalk-blue:#9fd0df;
+  --paper:#fbf9f2;
+  --paper-dim:#efe9da;
+  --ink:#1c2a20;
+  --ink-soft:#4f5e53;
+  --error-chalk:#e08a7d;
+  --error-bg:#fbeae6;
+  --ok-bg:#eaf4ea;
+  --tray-wood:#8a6240;
+  --shadow:0 10px 30px rgba(20,30,24,0.16);
+  --font-display:'Space Grotesk','Segoe UI',system-ui,sans-serif;
+  --font-body:'Inter','Segoe UI',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+
+.container{
+  max-width:720px;
+  margin:0 auto;
+  padding:0 18px 60px;
+}
+
+/* ---------- En-tête tableau de craie ---------- */
+.hero-board{
+  background:linear-gradient(180deg, var(--board) 0%, var(--board-dark) 100%);
+  color:var(--chalk-white);
+  padding:30px 24px 22px;
+  border-radius:0 0 22px 22px;
+  box-shadow:var(--shadow);
+}
+.hero-inner{
+  max-width:720px;
+  margin:0 auto;
+}
+.hero-eyebrow{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--chalk-blue);
+  margin:0 0 6px;
+}
+.hero-title{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:clamp(24px,5vw,32px);
+  margin:0 0 6px;
+  letter-spacing:-0.01em;
+}
+.hero-subtitle{
+  margin:0;
+  font-size:14.5px;
+  color:rgba(245,243,231,0.78);
+}
+.chalk-tray{
+  height:8px;
+  margin:18px -24px -22px;
+  background:linear-gradient(180deg, var(--tray-wood), #6d4c30);
+  border-radius:0 0 22px 22px;
+}
+
+/* ---------- Escalier de progression ---------- */
+#staircase-slot{
+  max-width:720px;
+  margin:0 auto;
+  padding:18px 18px 0;
+}
+.staircase{
+  display:flex;
+  align-items:flex-end;
+  gap:3px;
+  overflow-x:auto;
+  padding:10px 4px 14px;
+}
+.step-marker{
+  flex:0 0 auto;
+  width:20px;
+  height:20px;
+  border-radius:6px;
+  border:2px solid var(--board-light);
+  background:var(--paper);
+  cursor:pointer;
+  padding:0;
+  transition:transform .15s ease, background .15s ease, border-color .15s ease;
+}
+.step-marker:hover{ border-color:var(--chalk-blue); }
+.step-marker.is-answered{
+  background:var(--chalk-yellow);
+  border-color:var(--chalk-yellow);
+}
+.step-marker.is-current{
+  border-color:var(--board);
+  box-shadow:0 0 0 3px rgba(31,61,46,0.18);
+  width:24px; height:24px;
+}
+
+/* ---------- Cartes ---------- */
+.card{
+  background:var(--paper);
+  border:1px solid var(--paper-dim);
+  border-radius:18px;
+  padding:24px 22px;
+  margin:18px 0;
+  box-shadow:0 4px 18px rgba(31,61,46,0.06);
+}
+
+.intro-card h2{
+  font-family:var(--font-display);
+  margin-top:0;
+}
+.intro-list{
+  padding-left:20px;
+  margin:14px 0 22px;
+}
+.intro-list li{ margin-bottom:9px; color:var(--ink-soft); }
+.intro-list strong{ color:var(--ink); }
+.name-label{
+  display:block;
+  font-size:13px;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+.name-input{
+  width:100%;
+  font-family:var(--font-body);
+  font-size:14.5px;
+  padding:10px 13px;
+  border:1.6px solid var(--paper-dim);
+  border-radius:10px;
+  margin-bottom:18px;
+  color:var(--ink);
+  background:var(--paper);
+}
+.name-input:focus{
+  outline:none;
+  border-color:var(--chalk-blue);
+}
+.lock-intro{
+  color:var(--ink-soft);
+  font-size:14.5px;
+  margin:0 0 16px;
+}
+.teacher-panel{
+  margin-top:16px;
+  padding:14px;
+  background:var(--paper-dim);
+  border-radius:12px;
+}
+.teacher-reveal{
+  font-family:var(--font-mono);
+  font-size:16px;
+  color:var(--ink);
+  margin:0 0 6px;
+}
+.teacher-reveal strong{
+  font-size:20px;
+  letter-spacing:0.08em;
+  color:var(--board);
+}
+.teacher-note{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  margin:0;
+}
+
+/* ---------- Boutons ---------- */
+.btn{
+  font-family:var(--font-body);
+  font-weight:600;
+  font-size:14.5px;
+  border-radius:11px;
+  padding:11px 18px;
+  border:2px solid transparent;
+  cursor:pointer;
+  transition:transform .1s ease, filter .15s ease, background .15s ease;
+}
+.btn:active{ transform:translateY(1px); }
+.btn-primary{
+  background:var(--board);
+  color:var(--chalk-white);
+}
+.btn-primary:hover{ background:var(--board-light); }
+.btn-large{ padding:13px 26px; font-size:15.5px; width:100%; }
+.btn-ghost{
+  background:transparent;
+  color:var(--ink);
+  border-color:var(--paper-dim);
+}
+.btn-ghost:hover{ border-color:var(--chalk-blue); }
+.btn:disabled{ opacity:0.35; cursor:not-allowed; }
+
+.link-finish{
+  display:block;
+  margin:14px auto 0;
+  background:none;
+  border:none;
+  color:var(--ink-soft);
+  text-decoration:underline;
+  font-size:13px;
+  cursor:pointer;
+  font-family:var(--font-body);
+}
+.link-finish:hover{ color:var(--ink); }
+
+/* ---------- En-tête de question ---------- */
+.q-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:6px;
+  flex-wrap:wrap;
+}
+.q-context{
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  letter-spacing:0.02em;
+  color:var(--ink-soft);
+  text-transform:uppercase;
+  order:-1;
+  flex:1 1 auto;
+}
+.ctx-dot{ color:var(--chalk-blue); filter:brightness(0.6); margin:0 2px; }
+.intro-card .q-context{ margin-bottom:14px; }
+.score-card .q-context{ margin-bottom:10px; text-align:center; }
+.q-count{
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  color:var(--ink-soft);
+}
+.q-tier{
+  display:inline-block;
+  font-family:var(--font-mono);
+  font-size:11.5px;
+  font-weight:600;
+  letter-spacing:0.04em;
+  padding:3px 10px;
+  border-radius:999px;
+  margin-bottom:10px;
+}
+.tier-facile{ background:#e3efe5; color:#2f6b45; }
+.tier-moyen{ background:#e2eef4; color:#2a6079; }
+.tier-avance{ background:#faf1dd; color:#8a6420; }
+.tier-expert{ background:#f7e3e0; color:#a3452f; }
+
+.q-prompt{
+  font-size:16.5px;
+  line-height:1.55;
+  margin-bottom:6px;
+}
+.math{
+  font-family:var(--font-mono);
+  background:var(--paper-dim);
+  padding:1px 7px;
+  border-radius:6px;
+  font-weight:600;
+  font-size:0.94em;
+}
+
+/* ---------- Table de valeurs ---------- */
+.valtable{
+  border-collapse:collapse;
+  margin:12px 0;
+  font-family:var(--font-mono);
+  font-size:14px;
+}
+.valtable th, .valtable td{
+  border:1px solid var(--paper-dim);
+  padding:6px 14px;
+  text-align:center;
+}
+.valtable th{
+  background:var(--paper-dim);
+  color:var(--ink-soft);
+  font-weight:600;
+}
+
+/* ---------- Graphique ---------- */
+.graph-frame{
+  background:var(--board);
+  border-radius:14px;
+  padding:14px;
+  margin:14px 0 18px;
+}
+.graph-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:14px 0 18px;
+}
+.graph-frame-small{
+  flex:1 1 150px;
+  padding:8px;
+  margin:0;
+}
+.graph-label{
+  color:var(--chalk-white);
+  font-family:var(--font-mono);
+  font-size:12px;
+  font-weight:600;
+  text-align:center;
+  margin-bottom:2px;
+  opacity:0.85;
+}
+.step-graph-svg{ width:100%; height:auto; display:block; }
+.sg-grid{ stroke:rgba(245,243,231,0.14); stroke-width:1; }
+.sg-axis{ stroke:var(--chalk-white); stroke-width:1.6; }
+.sg-label{ fill:var(--chalk-white); font-size:11px; font-family:var(--font-mono); opacity:0.85; }
+.sg-step{ stroke:var(--chalk-blue); stroke-width:3.5; stroke-linecap:round; }
+.sg-dot-closed{ fill:var(--chalk-yellow); stroke:var(--chalk-blue); stroke-width:1.4; }
+.sg-dot-open{ fill:var(--board); stroke:var(--chalk-blue); stroke-width:1.6; }
+.sg-mark-line{ stroke:var(--error-chalk); stroke-width:2; stroke-dasharray:4,3; }
+.sg-mark-dot{ fill:var(--error-chalk); stroke:var(--board); stroke-width:1.6; }
+
+/* ---------- Options de réponse ---------- */
+.options{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  margin:16px 0 6px;
+}
+.option{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+  background:var(--paper);
+  border:1.6px solid var(--paper-dim);
+  border-radius:12px;
+  padding:12px 14px;
+  cursor:pointer;
+  font-family:var(--font-body);
+  font-size:14.5px;
+  color:var(--ink);
+  transition:border-color .12s ease, background .12s ease;
+}
+.option:hover{ border-color:var(--chalk-blue); }
+.option.is-selected{
+  border-color:var(--board);
+  background:#eef3ee;
+}
+.option-letter{
+  flex:0 0 auto;
+  width:26px; height:26px;
+  border-radius:8px;
+  background:var(--paper-dim);
+  color:var(--ink-soft);
+  font-family:var(--font-mono);
+  font-weight:600;
+  font-size:13px;
+  display:flex; align-items:center; justify-content:center;
+}
+.option.is-selected .option-letter{ background:var(--board); color:var(--chalk-white); }
+.option-text{ font-family:var(--font-mono); font-size:14px; }
+
+/* ---------- Révision (options non cliquables) ---------- */
+.options.review .review-option{ cursor:default; position:relative; }
+.review-option.is-correct{ border-color:#5f9c6d; background:var(--ok-bg); }
+.review-option.is-wrong{ border-color:var(--error-chalk); background:var(--error-bg); }
+.mark{ margin-left:auto; font-weight:700; font-size:16px; }
+.mark-correct{ color:#3f7d4f; }
+.mark-wrong{ color:#b0402a; }
+
+.explanation{ margin-top:10px; }
+.explanation-note{
+  font-size:14px;
+  color:var(--ink-soft);
+  background:var(--paper-dim);
+  border-radius:10px;
+  padding:10px 13px;
+  margin:8px 0 0;
+}
+.explanation-wrong{ background:var(--error-bg); color:#7a3123; }
+.explanation-right{ background:var(--ok-bg); color:#2f5c3a; }
+
+/* ---------- Navigation quiz ---------- */
+.quiz-nav{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:18px;
+}
+.finish-warning{
+  color:#a3452f;
+  font-size:13.5px;
+  text-align:center;
+  margin:10px 0 0;
+}
+
+/* ---------- Résultats ---------- */
+.score-card{ text-align:center; }
+.score-student{
+  font-family:var(--font-mono);
+  font-size:13px;
+  color:var(--ink-soft);
+  margin:0 0 10px;
+}
+.score-value{
+  font-family:var(--font-display);
+  font-weight:700;
+  font-size:52px;
+  color:var(--board);
+}
+.score-total{ font-size:26px; color:var(--ink-soft); font-weight:600; }
+.score-message{ color:var(--ink-soft); margin:8px 0 20px; font-size:15px; }
+.score-actions{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.score-actions .btn{ flex:0 1 auto; }
+
+.correction-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:8px;
+}
+.result-badge{
+  margin-left:auto;
+  font-family:var(--font-mono);
+  font-size:12.5px;
+  font-weight:600;
+  padding:3px 10px;
+  border-radius:999px;
+}
+.result-ok .result-badge{ background:var(--ok-bg); color:#2f5c3a; }
+.result-ko .result-badge{ background:var(--error-bg); color:#7a3123; }
+.result-ok{ border-left:4px solid #5f9c6d; }
+.result-ko{ border-left:4px solid var(--error-chalk); }
+
+.regenerate-footer{
+  margin:26px 0 10px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.regenerate-footer .btn{ flex:0 1 auto; }
+
+/* ---------- Impression / export PDF ---------- */
+@media print{
+  .hero-board, #staircase-slot, .btn, .link-finish, .finish-warning{ display:none !important; }
+  body{ background:#fff; }
+  .card{ box-shadow:none; border:1px solid #ccc; break-inside:avoid; }
+  .graph-frame, .graph-frame-small{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .container{ max-width:100%; padding:0; }
+  .score-card{ break-inside:avoid; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width:480px){
+  .hero-board{ padding:24px 16px 18px; }
+  .card{ padding:18px 16px; }
+  .score-value{ font-size:42px; }
+  .step-marker{ width:16px; height:16px; }
+  .step-marker.is-current{ width:20px; height:20px; }
+  .option-letter{ width:22px; height:22px; font-size:12px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .btn, .step-marker, .option{ transition:none; }
+}
+
+/* ============================================================
+   Chapitre 7 — Géométrie analytique : classes additionnelles
+   ============================================================ */
+
+/* Fractions empilées : forme symétrique x/a + y/b = 1, pentes rationnelles */
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  vertical-align:-0.5em;
+  margin:0 2px;
+  line-height:1.15;
+  font-size:0.95em;
+}
+.frac .num{ padding:0 4px; }
+.frac .den{ padding:0 4px; border-top:1.4px solid currentColor; }
+
+/* Barre de segment : m AB */
+.ovl{ text-decoration:overline; text-decoration-thickness:1.2px; padding:0 1px; }
+
+/* Radicaux : la barre couvre le radicande */
+.rad{ white-space:nowrap; }
+.rad .radc{ border-top:1.2px solid currentColor; padding:0 2px 0 1px; }
+
+/* Bloc de démarche fautive (détection d'erreur) */
+.demarche{
+  background:var(--paper-dim);
+  border-left:3px solid var(--error-chalk);
+  border-radius:6px;
+  padding:12px 14px;
+  margin:14px 0;
+  font-family:var(--font-mono);
+  font-size:13.5px;
+  line-height:2;
+}
+
+/* Plan cartésien : éléments propres au chapitre 7 */
+.sg-dashed{ stroke-dasharray:5,4; opacity:0.8; }
+.sg-poly{
+  fill:var(--chalk-blue);
+  fill-opacity:0.16;
+  stroke:var(--chalk-blue);
+  stroke-width:2.6;
+  stroke-linejoin:round;
+}
+.sg-axname{
+  fill:var(--chalk-white);
+  font-size:12px;
+  font-family:var(--font-mono);
+  font-style:italic;
+  opacity:0.9;
+}
+.sg-linelabel{
+  fill:var(--chalk-blue);
+  font-size:11.5px;
+  font-family:var(--font-mono);
+}
+.sg-ptlabel{
+  fill:var(--chalk-yellow);
+  font-size:11.5px;
+  font-family:var(--font-mono);
+}
+
+/* Table de valeurs : lisible même sur petits écrans */
+.valtable{ font-size:13px; }
+@media (max-width:520px){
+  .valtable{ font-size:11.5px; }
+  .valtable th, .valtable td{ padding:5px 6px; }
+}
+
+</style>
+</head>
+<body>
+  <header class="hero-board">
+    <div class="hero-inner">
+      <p class="hero-eyebrow" id="hero-eyebrow"></p>
+      <h1 class="hero-title" id="hero-title"></h1>
+      <p class="hero-subtitle" id="hero-subtitle"></p>
+    </div>
+    <div class="chalk-tray"></div>
+  </header>
+
+  <div id="staircase-slot"></div>
+
+  <main class="container">
+    <div id="app-root"></div>
+  </main>
+
+<script>
+// ==== assets/gen.js ====
+// Prototype des générateurs de questions pour l'exercice "fonction partie entière" SN4
+
+function floorEnt(v){ return Math.floor(v + 1e-9); }
+
+function frNum(n){
+  let r = Math.round(n*1000)/1000;
+  if (Object.is(r, -0)) r = 0;
+  let s = r.toString();
+  s = s.replace('.', ',');
+  return s;
+}
+
+function ri(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// Si le texte correspond à un nombre (avec virgule décimale et suffixe optionnel comme " $" ou " kg"),
+// retourne {value, suffix}, sinon null.
+function parseNumeric(text){
+  const m = String(text).match(/^(-?\d+(?:,\d+)?)(.*)$/);
+  if(!m) return null;
+  return { value: parseFloat(m[1].replace(',', '.')), suffix: m[2] };
+}
+
+// Construit un MCQ à 4 choix à partir d'une valeur correcte et d'une liste de distracteurs candidats (dédupliqués)
+function makeMCQ(correctText, correctWhy, distractorCandidates){
+  const seen = new Set([correctText]);
+  const opts = [{text: correctText, why: correctWhy, correct:true}];
+  for(const d of distractorCandidates){
+    if(opts.length>=4) break;
+    if(!seen.has(d.text)){
+      seen.add(d.text);
+      opts.push({text:d.text, why:d.why, correct:false});
+    }
+  }
+  // Filet de sécurité : si les distracteurs fournis se recoupent, générer de vraies variantes
+  // (jamais de texte de secours visible pour l'élève) — numériques, ou d'ensembles {a, b, c}.
+  if(opts.length<4){
+    const setMatch = String(correctText).match(/^\{(.*)\}$/);
+    const parsed = parseNumeric(correctText);
+    const deltas = [2,-2,3,-3,4,-4,5,-5,6,-6,1,-1,7,-7,8,-8];
+    let di = 0;
+    while(opts.length<4 && di<deltas.length){
+      let candText = null;
+      if(setMatch){
+        const nums = setMatch[1].split(',').map(s=>parseFloat(s.trim().replace(',', '.')));
+        candText = `{${nums.map(v=>frNum(v+deltas[di])).join(', ')}}`;
+      } else if(parsed){
+        candText = frNum(parsed.value + deltas[di]) + parsed.suffix;
+      }
+      di++;
+      if(candText && !seen.has(candText)){
+        seen.add(candText);
+        opts.push({text:candText, why:`Cette valeur ne correspond pas au calcul attendu — reprends chaque étape de la démarche.`, correct:false});
+      }
+    }
+  }
+  shuffle(opts);
+  const correctIndex = opts.findIndex(o=>o.correct);
+  return { options: opts.map(o=>o.text), whys: opts.map(o=>o.why), correctIndex };
+}
+
+// ==== svg-analytique.js ====
+// ============================================================
+// svg-analytique.js — visuels du chapitre 7 (géométrie analytique)
+//
+// Remplace `svg.js` (spécifique aux fonctions en escalier), qui n'est PAS
+// inclus dans ce quiz. `engine.js` appelle toujours `stepGraphSVG(g)` :
+// on expose donc ici une fonction de ce nom qui sert d'adaptateur vers
+// `analyticGraphSVG`. Le moteur reste ainsi rigoureusement intouché.
+//
+// Spécification d'un graphique :
+// {
+//   xMin, xMax, yMin, yMax,            // fenêtre (données)
+//   lines:    [{m, b, label?, dashed?}]      // droite y = mx + b
+//             ou [{x: k, label?}]            // droite verticale x = k
+//   segments: [{x1,y1,x2,y2, label?, dashed?}]
+//   polygon:  [{x,y,label?}, ...]            // fermé automatiquement
+//   points:   [{x,y, label?, open?}]
+//   unit:     'cm' | 'm' | null              // note de graduation
+//   label:    'A'                            // utilisé par `graphs` (moteur)
+// }
+// ============================================================
+
+function niceStep(span){
+  const targets = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
+  for(const t of targets){ if(span / t <= 12) return t; }
+  return 5000;
+}
+
+// Découpage Liang–Barsky d'un segment sur le rectangle de la fenêtre.
+function clipSegment(x1, y1, x2, y2, xMin, xMax, yMin, yMax){
+  let t0 = 0, t1 = 1;
+  const dx = x2 - x1, dy = y2 - y1;
+  const tests = [
+    [-dx, x1 - xMin], [dx, xMax - x1],
+    [-dy, y1 - yMin], [dy, yMax - y1],
+  ];
+  for(const [p, q] of tests){
+    if(Math.abs(p) < 1e-12){
+      if(q < 0) return null;              // parallèle et hors du cadre
+    } else {
+      const r = q / p;
+      if(p < 0){ if(r > t1) return null; if(r > t0) t0 = r; }
+      else     { if(r < t0) return null; if(r < t1) t1 = r; }
+    }
+  }
+  return { x1: x1 + t0*dx, y1: y1 + t0*dy, x2: x1 + t1*dx, y2: y1 + t1*dy };
+}
+
+function analyticGraphSVG(spec, W, H){
+  W = W || 360; H = H || 300;
+  const padL = 40, padR = 18, padT = 18, padB = 34;
+  const xMin = spec.xMin, xMax = spec.xMax, yMin = spec.yMin, yMax = spec.yMax;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const X = x => padL + (x - xMin) / (xMax - xMin) * plotW;
+  const Y = y => H - padB - (y - yMin) / (yMax - yMin) * plotH;
+  const f = v => Math.round(v * 100) / 100;
+
+  const sx = niceStep(xMax - xMin), sy = niceStep(yMax - yMin);
+  let svg = '';
+
+  // ---- grille ----
+  for(let gx = Math.ceil(xMin/sx)*sx; gx <= xMax + 1e-9; gx += sx){
+    svg += `<line class="sg-grid" x1="${f(X(gx))}" y1="${padT}" x2="${f(X(gx))}" y2="${H-padB}"/>`;
+  }
+  for(let gy = Math.ceil(yMin/sy)*sy; gy <= yMax + 1e-9; gy += sy){
+    svg += `<line class="sg-grid" x1="${padL}" y1="${f(Y(gy))}" x2="${W-padR}" y2="${f(Y(gy))}"/>`;
+  }
+
+  // ---- axes ----
+  const hasYAxis = (xMin <= 0 && xMax >= 0);
+  const hasXAxis = (yMin <= 0 && yMax >= 0);
+  const axisY = hasXAxis ? Y(0) : H - padB;   // position de l'axe des x à l'écran
+  const axisX = hasYAxis ? X(0) : padL;       // position de l'axe des y à l'écran
+  svg += `<line class="sg-axis" x1="${padL}" y1="${f(axisY)}" x2="${W-padR}" y2="${f(axisY)}"/>`;
+  svg += `<line class="sg-axis" x1="${f(axisX)}" y1="${padT}" x2="${f(axisX)}" y2="${H-padB}"/>`;
+  svg += `<text class="sg-axname" x="${W-padR-2}" y="${f(axisY)-7}" text-anchor="end">x</text>`;
+  svg += `<text class="sg-axname" x="${f(axisX)+7}" y="${padT+10}" text-anchor="start">y</text>`;
+
+  // ---- étiquettes de graduation ----
+  for(let gx = Math.ceil(xMin/sx)*sx; gx <= xMax + 1e-9; gx += sx){
+    if(Math.abs(gx) < 1e-9) continue;
+    svg += `<text class="sg-label" x="${f(X(gx))}" y="${f(axisY)+15}" text-anchor="middle">${gx}</text>`;
+  }
+  for(let gy = Math.ceil(yMin/sy)*sy; gy <= yMax + 1e-9; gy += sy){
+    if(Math.abs(gy) < 1e-9) continue;
+    svg += `<text class="sg-label" x="${f(axisX)-7}" y="${f(Y(gy))+4}" text-anchor="end">${gy}</text>`;
+  }
+  if(hasXAxis && hasYAxis){
+    svg += `<text class="sg-label" x="${f(axisX)-7}" y="${f(axisY)+15}" text-anchor="end">0</text>`;
+  }
+
+  // ---- droites ----
+  (spec.lines || []).forEach(L => {
+    const cls = 'sg-step' + (L.dashed ? ' sg-dashed' : '');
+    let seg = null;
+    if(L.x !== undefined){
+      seg = clipSegment(L.x, yMin, L.x, yMax, xMin, xMax, yMin, yMax);
+    } else {
+      seg = clipSegment(xMin, L.m*xMin + L.b, xMax, L.m*xMax + L.b, xMin, xMax, yMin, yMax);
+    }
+    if(!seg) return;
+    svg += `<line class="${cls}" x1="${f(X(seg.x1))}" y1="${f(Y(seg.y1))}" x2="${f(X(seg.x2))}" y2="${f(Y(seg.y2))}"/>`;
+    if(L.label){
+      const mx = (seg.x1 + seg.x2)/2, my = (seg.y1 + seg.y2)/2;
+      svg += `<text class="sg-linelabel" x="${f(X(mx))+9}" y="${f(Y(my))-8}">${L.label}</text>`;
+    }
+  });
+
+  // ---- segments ----
+  (spec.segments || []).forEach(S => {
+    const cls = 'sg-step' + (S.dashed ? ' sg-dashed' : '');
+    const seg = clipSegment(S.x1, S.y1, S.x2, S.y2, xMin, xMax, yMin, yMax);
+    if(!seg) return;
+    svg += `<line class="${cls}" x1="${f(X(seg.x1))}" y1="${f(Y(seg.y1))}" x2="${f(X(seg.x2))}" y2="${f(Y(seg.y2))}"/>`;
+    if(S.label){
+      const mx = (seg.x1 + seg.x2)/2, my = (seg.y1 + seg.y2)/2;
+      svg += `<text class="sg-linelabel" x="${f(X(mx))+9}" y="${f(Y(my))-8}">${S.label}</text>`;
+    }
+  });
+
+  // ---- polygone ----
+  if(spec.polygon && spec.polygon.length >= 3){
+    const pts = spec.polygon.map(p => `${f(X(p.x))},${f(Y(p.y))}`).join(' ');
+    svg += `<polygon class="sg-poly" points="${pts}"/>`;
+  }
+
+  // ---- sommets du polygone + points isolés ----
+  const allPts = (spec.polygon || []).concat(spec.points || []);
+  allPts.forEach(P => {
+    const cls = P.open ? 'sg-dot-open' : 'sg-dot-closed';
+    svg += `<circle class="${cls}" cx="${f(X(P.x))}" cy="${f(Y(P.y))}" r="4.6"/>`;
+    if(P.label){
+      const dx = (P.x > (xMin+xMax)/2) ? -8 : 8;
+      const anchor = (P.x > (xMin+xMax)/2) ? 'end' : 'start';
+      const dy = (P.y < (yMin+yMax)/2) ? 16 : -8;
+      svg += `<text class="sg-ptlabel" x="${f(X(P.x))+dx}" y="${f(Y(P.y))+dy}" text-anchor="${anchor}">${P.label}</text>`;
+    }
+  });
+
+  // ---- note de graduation ----
+  if(spec.unit){
+    svg += `<text class="sg-label" x="${W-padR}" y="${H-6}" text-anchor="end">1 unité = ${spec.unit}</text>`;
+  }
+
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="step-graph-svg">${svg}</svg>`;
+}
+
+// Adaptateur : le moteur générique appelle `stepGraphSVG`.
+function stepGraphSVG(g){
+  return analyticGraphSVG(g, g.W, g.H);
+}
+
+// ==== assets/password.js ====
+// ============================================================
+// Rotation automatique du mot de passe (hebdomadaire, sans serveur)
+// ============================================================
+
+// Clé ISO "année-semaine" (semaine ISO 8601 : commence le lundi)
+function isoWeekKey(date){
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = (d.getUTCDay() + 6) % 7; // lundi = 0 ... dimanche = 6
+  d.setUTCDate(d.getUTCDate() - dayNum + 3); // jeudi de la semaine courante
+  const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
+  const fdNum = (firstThursday.getUTCDay() + 6) % 7;
+  const week = 1 + Math.round(((d - firstThursday) / 86400000 - 3 + fdNum) / 7);
+  return `${d.getUTCFullYear()}-W${String(week).padStart(2,'0')}`;
+}
+
+function isoDayKey(date){
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  return d.toISOString().slice(0,10);
+}
+
+function simpleHash(str){
+  let h = 0;
+  for(let i=0;i<str.length;i++){
+    h = (Math.imul(h, 31) + str.charCodeAt(i)) >>> 0;
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed){
+  let a = seed >>> 0;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const PASSWORD_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // sans O/0, I/1 (ambigus à l'oral/écrit)
+
+function currentPassword(seedStr, rotation, date){
+  date = date || new Date();
+  const periodKey = rotation === 'daily' ? isoDayKey(date) : isoWeekKey(date);
+  const seed = simpleHash(periodKey + '::' + seedStr);
+  const rand = mulberry32(seed);
+  let code = '';
+  for(let i=0;i<6;i++){
+    code += PASSWORD_ALPHABET[Math.floor(rand() * PASSWORD_ALPHABET.length)];
+  }
+  return { code, periodKey };
+}
+
+// ==== helpers-ch7.js ====
+// ============================================================
+// helpers-ch7.js — arithmétique rationnelle exacte + formatage fidèle
+// à la notation du cahier (Couture / Damphousse, 2025) :
+//   forme fonctionnelle  y = mx + b        (minuscules)
+//   forme symétrique     x/a + y/b = 1     (minuscules ; a = abscisse
+//                                           à l'origine, b = ordonnée
+//                                           à l'origine, pente = -b/a)
+//   forme générale       Ax + By + C = 0   (MAJUSCULES, comme le
+//                                           précise explicitement le
+//                                           cahier p. 257)
+// ============================================================
+
+function gcd(a, b){
+  a = Math.abs(a); b = Math.abs(b);
+  while(b){ const t = a % b; a = b; b = t; }
+  return a || 1;
+}
+
+// --- rationnels exacts {n, d}, d > 0, réduits ---
+function R(n, d){
+  if(d === undefined) d = 1;
+  if(d === 0) throw new Error('denominateur nul');
+  if(d < 0){ n = -n; d = -d; }
+  const g = gcd(n, d);
+  return { n: n / g, d: d / g };
+}
+function Radd(p, q){ return R(p.n*q.d + q.n*p.d, p.d*q.d); }
+function Rsub(p, q){ return R(p.n*q.d - q.n*p.d, p.d*q.d); }
+function Rmul(p, q){ return R(p.n*q.n, p.d*q.d); }
+function Rdiv(p, q){ return R(p.n*q.d, p.d*q.n); }
+function Rneg(p){ return R(-p.n, p.d); }
+function Rinv(p){ return R(p.d, p.n); }
+function Rval(p){ return p.n / p.d; }
+function Rint(p){ return p.d === 1; }
+function Rk(k){ return R(k, 1); }
+function Req(p, q){ return p.n === q.n && p.d === q.d; }
+
+// --- fraction empilée ---
+function frac(num, den){
+  return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+}
+
+// rationnel affiché : entier -> "5" / "-5" ; sinon fraction empilée signée
+function rs(p){
+  if(p.d === 1) return frNum(p.n);
+  return (p.n < 0 ? '-' : '') + frac(Math.abs(p.n), p.d);
+}
+
+// coefficient devant x : 1 -> "x", -1 -> "-x", sinon "<coef>x"
+function xTerm(m){
+  if(m.d === 1){
+    if(m.n === 1) return 'x';
+    if(m.n === -1) return '-x';
+    return frNum(m.n) + 'x';
+  }
+  return rs(m) + 'x';
+}
+
+// forme fonctionnelle : y = mx + b
+function fonc(m, b){
+  if(m.n === 0) return 'y = ' + rs(b);
+  let s = 'y = ' + xTerm(m);
+  if(b.n > 0) s += ' + ' + rs(b);
+  else if(b.n < 0) s += ' - ' + rs(Rneg(b));
+  return s;
+}
+
+// polynôme à termes entiers : [{c, v}] -> "3x - 4y + 8"
+function polyTerms(terms){
+  let s = '';
+  terms.forEach(t => {
+    if(t.c === 0) return;
+    const a = Math.abs(t.c);
+    const body = (t.v && a === 1) ? t.v : (frNum(a) + t.v);
+    if(s === '') s += (t.c < 0 ? '-' : '') + body;
+    else s += (t.c < 0 ? ' - ' : ' + ') + body;
+  });
+  return s === '' ? '0' : s;
+}
+
+// forme générale : Ax + By + C = 0
+function genForm(A, B, C){
+  return polyTerms([{c:A, v:'x'}, {c:B, v:'y'}, {c:C, v:''}]) + ' = 0';
+}
+
+// forme symétrique : x/a + y/b = 1   (dénominateur négatif -> soustraction)
+function symForm(a, b){
+  const aNeg = Rval(a) < 0, bNeg = Rval(b) < 0;
+  const aA = aNeg ? Rneg(a) : a, bA = bNeg ? Rneg(b) : b;
+  let s = (aNeg ? '-' : '') + frac('x', rs(aA));
+  s += (bNeg ? ' - ' : ' + ') + frac('y', rs(bA));
+  return s + ' = 1';
+}
+
+
+// terme signe + valeur, pour les explications : " + 5" ou " - 5"
+function pm(b){
+  if(b.n === 0) return ' + 0';
+  return (b.n > 0 ? ' + ' : ' - ') + rs(b.n > 0 ? b : Rneg(b));
+}
+
+// « k - 5 » / « k + 5 » / « k » : evite les doubles signes dans les explications
+function sub(varName, v){
+  if(v === 0) return varName;
+  return v > 0 ? `${varName} &minus; ${frNum(v)}` : `${varName} + ${frNum(-v)}`;
+}
+
+// forme symetrique a denominateurs litteraux (ex. « x/k + y/8 = 1 »)
+function symFormLit(da, db){
+  const neg = String(db).startsWith('-');
+  const dbA = neg ? String(db).slice(1) : String(db);
+  return frac('x', da) + (neg ? ' - ' : ' + ') + frac('y', dbA) + ' = 1';
+}
+
+// couple ordonné
+function pt(x, y){ return `(${frNum(x)}, ${frNum(y)})`; }
+function ptR(px, py){ return `(${rs(px)}, ${rs(py)})`; }
+
+// mesure d'un segment, avec la barre du cahier
+function seg(a, b){ return `<span class="ovl">${a}${b}</span>`; }
+function mSeg(a, b){ return 'm ' + seg(a, b); }
+
+// racine carrée affichée
+function sqrtStr(n){ return `<span class="rad">&radic;<span class="radc">${frNum(n)}</span></span>`; }
+
+// simplifie sqrt(n) = k*sqrt(r) ; retourne {k, r}
+function simplifySqrt(n){
+  let k = 1, r = n;
+  for(let i = 2; i*i <= r; i++){
+    while(r % (i*i) === 0){ r /= i*i; k *= i; }
+  }
+  return { k, r };
+}
+function radStr(n){
+  const { k, r } = simplifySqrt(n);
+  if(r === 1) return frNum(k);
+  if(k === 1) return sqrtStr(r);
+  return frNum(k) + sqrtStr(r);
+}
+
+// arrondi au centième, à la française
+function r2(v){ return frNum(Math.round(v*100)/100); }
+function r1(v){ return frNum(Math.round(v*10)/10); }
+
+// distance exacte au carré
+function dist2(x1, y1, x2, y2){ return (x2-x1)*(x2-x1) + (y2-y1)*(y2-y1); }
+
+// --- garantit 3 distracteurs réellement distincts ---
+// `cands` : liste ordonnée de {text, why}. `variantFn(i)` doit produire
+// des variantes structurellement valides et toujours nouvelles, pour ne
+// jamais retomber sur le filet de secours numérique de makeMCQ (qui ne
+// sait pas traiter du HTML comme « y = 3x + 5 »).
+function ensure3(correctText, cands, variantFn){
+  const seen = new Set([correctText]);
+  const out = [];
+  for(const c of cands){
+    if(out.length >= 3) break;
+    if(c && c.text !== undefined && !seen.has(c.text)){ seen.add(c.text); out.push(c); }
+  }
+  let i = 1;
+  while(out.length < 3 && i < 60){
+    const v = variantFn ? variantFn(i) : null;
+    if(v && v.text !== undefined && !seen.has(v.text)){ seen.add(v.text); out.push(v); }
+    i++;
+  }
+  return out;
+}
+
+// raccourci : construit le MCQ complet en garantissant 4 choix distincts
+function mcq(tier, prompt, correctText, correctWhy, cands, variantFn, extra){
+  const ds = ensure3(correctText, cands, variantFn);
+  const built = makeMCQ(correctText, correctWhy, ds);
+  const q = { tier, prompt, options: built.options, correctIndex: built.correctIndex, whys: built.whys };
+  if(extra) Object.assign(q, extra);
+  return q;
+}
+
+// tirage d'un entier non nul
+function rinz(min, max){
+  let v = 0;
+  while(v === 0) v = ri(min, max);
+  return v;
+}
+
+// tirage d'un entier de valeur absolue >= 2 (evite les denominateurs
+// « x/1 », cosmetiquement etranges sous la forme symetrique)
+function rinz2(min, max){
+  let v = 0;
+  while(Math.abs(v) < 2) v = ri(min, max);
+  return v;
+}
+
+// prenoms avec genre, pour eviter les fautes d'accord dans le texte genere
+const PRENOMS = [
+  { nom: 'Julie',   f: true },
+  { nom: 'Maryse',  f: true },
+  { nom: 'Chantal', f: true },
+  { nom: 'Pascal',  f: false },
+  { nom: 'Simon',   f: false },
+  { nom: 'Alexandra', f: true },
+  { nom: 'Martin',  f: false },
+];
+
+// tirage d'une pente rationnelle « propre » : ni 0, ni ±1
+function pentePropre(){
+  const kinds = ['ent', 'ent', 'frac'];
+  const k = choice(kinds);
+  if(k === 'ent'){
+    return R(choice([2,3,4,5,-2,-3,-4,-5]), 1);
+  }
+  const d = choice([2,3,4,5]);
+  let n = choice([1,2,3,4,5,7,-1,-2,-3,-4,-5,-7]);
+  while(gcd(n, d) !== 1 || Math.abs(n) === d) n = choice([1,2,3,4,5,7,-1,-2,-3,-4,-5,-7]);
+  return R(n, d);
+}
+
+// ==== gens-ch7-a.js ====
+// ============================================================
+// gens-ch7-a.js — bassins FACILE et MOYEN
+// Chapitre 7 — Géométrie analytique (SN4)
+// Calqués sur les exercices réels du cahier Couture / Damphousse (2025),
+// pages 246 à 273. La page de référence est indiquée devant chaque
+// générateur.
+// ============================================================
+
+const M = 'math';                        // classe CSS du contenu mathématique
+function mth(s){ return `<span class="${M}">${s}</span>`; }
+
+// ============================================================
+// FACILE — 9 générateurs
+// ============================================================
+
+// F1 — Pente à partir de deux points  (cahier p. 252, n° 4 : droite RS)
+function f1_pente2pts(){
+  const m = pentePropre();
+  const x1 = ri(-6, 6), y1 = ri(-8, 8);
+  const k = choice([1, 2]);
+  const x2 = x1 + m.d * k, y2 = y1 + m.n * k;
+  const noms = choice([['R','S'], ['A','B'], ['C','D'], ['P','Q']]);
+  const correct = rs(m);
+
+  const cands = [
+    { text: rs(Rinv(m)), why: `C'est le rapport inversé <span class="${M}">&Delta;x / &Delta;y</span>. La pente est l'accroissement des <em>ordonnées</em> sur l'accroissement des <em>abscisses</em>, donc <span class="${M}">&Delta;y / &Delta;x</span>.` },
+    { text: rs(Rneg(m)), why: `Le signe est inversé : une erreur de soustraction. Il faut soustraire les coordonnées <em>dans le même ordre</em> au numérateur et au dénominateur.` },
+    { text: rs(R(y2 + y1, (x2 + x1) === 0 ? 1 : (x2 + x1))), why: `Tu as additionné les coordonnées au lieu de les soustraire. La pente est un accroissement, donc une différence.` },
+    { text: rs(R(y2 - y1, 1)), why: `C'est seulement l'accroissement des ordonnées <span class="${M}">&Delta;y</span>. Il reste à diviser par l'accroissement des abscisses <span class="${M}">&Delta;x</span>.` },
+  ];
+  return mcq('Facile',
+    `La droite ${mth(noms[0] + noms[1])} passe par les points ${mth(noms[0] + ' ' + pt(x1, y1))} et ${mth(noms[1] + ' ' + pt(x2, y2))}.<br>Quelle est la pente de cette droite ?`,
+    correct,
+    `Pente <span class="${M}">= &Delta;y / &Delta;x = (${frNum(y2)} &minus; (${frNum(y1)})) / (${frNum(x2)} &minus; (${frNum(x1)})) = ${frNum(y2 - y1)} / ${frNum(x2 - x1)} = ${rs(m)}</span>.`,
+    cands,
+    i => ({ text: rs(Radd(m, Rk(i))), why: `Cette valeur ne correspond pas au rapport <span class="${M}">&Delta;y / &Delta;x</span> calculé à partir des deux points donnés.` })
+  );
+}
+
+// F2 — Valeur initiale et abscisse à l'origine  (cahier p. 252, n° 4 b-c et n° 5 a-b)
+function f2_y0x0(){
+  const m = pentePropre();
+  const x0 = rinz(-7, 7);
+  const b = Rneg(Rmul(m, Rk(x0)));           // b = -m x0  =>  zéro en x0
+  const fmt = (yy, xx) => `y<sub>0</sub> = ${yy} et x<sub>0</sub> = ${xx}`;
+  const correct = fmt(rs(b), rs(Rk(x0)));
+
+  const cands = [
+    { text: fmt(rs(Rk(x0)), rs(b)), why: `Les deux valeurs sont inversées. La valeur initiale <span class="${M}">y<sub>0</sub></span> est l'ordonnée du point où la droite coupe l'axe des <span class="${M}">y</span> (donc <span class="${M}">b</span>), et <span class="${M}">x<sub>0</sub></span> est l'abscisse du point où elle coupe l'axe des <span class="${M}">x</span>.` },
+    { text: fmt(rs(b), rs(Rk(-x0))), why: `Erreur de signe sur le zéro : en posant <span class="${M}">y = 0</span>, on obtient <span class="${M}">x<sub>0</sub> = &minus;b / m</span>, pas <span class="${M}">b / m</span>.` },
+    { text: fmt(rs(b), rs(m)), why: `Tu as donné la pente au lieu du zéro. La pente <span class="${M}">m</span> n'est pas l'abscisse à l'origine : il faut résoudre <span class="${M}">0 = mx + b</span>.` },
+    { text: fmt(rs(Rneg(b)), rs(Rk(x0))), why: `La valeur initiale est le terme constant <span class="${M}">b</span> tel qu'il apparaît dans l'équation, sans changer son signe.` },
+  ];
+  return mcq('Facile',
+    `Soit la droite d'équation ${mth(fonc(m, b))}.<br>Quelles sont sa valeur initiale ${mth('y<sub>0</sub>')} et son abscisse à l'origine ${mth('x<sub>0</sub>')} ?`,
+    correct,
+    `Sous la forme fonctionnelle <span class="${M}">y = mx + b</span>, la valeur initiale est <span class="${M}">b = ${rs(b)}</span>. Pour le zéro, on pose <span class="${M}">y = 0</span> : <span class="${M}">0 = ${xTerm(m)}${pm(b)}</span>, donc <span class="${M}">x<sub>0</sub> = ${rs(Rk(x0))}</span>.`,
+    cands,
+    i => ({ text: fmt(rs(Radd(b, Rk(i))), rs(Rk(x0))), why: `Cette valeur initiale ne correspond pas au terme constant de l'équation donnée.` })
+  );
+}
+
+// F3 — Signe de la pente : croissante / décroissante / constante  (cahier p. 253, tableau)
+function f3_sensVariation(){
+  const forme = choice(['fonctionnelle', 'generale', 'symetrique', 'fonctionnelle']);
+  let eq, m;
+  if(forme === 'fonctionnelle'){
+    const cas = choice(['pos', 'neg', 'nul']);
+    if(cas === 'nul'){ m = R(0); }
+    else { m = pentePropre(); m = (cas === 'pos') ? (Rval(m) > 0 ? m : Rneg(m)) : (Rval(m) < 0 ? m : Rneg(m)); }
+    eq = fonc(m, R(rinz(-8, 8)));
+  } else if(forme === 'generale'){
+    const A = rinz(-8, 8), B = rinz(-8, 8), C = rinz(-9, 9);
+    m = R(-A, B);
+    eq = genForm(A, B, C);
+  } else {
+    const a = rinz2(-9, 9), b = rinz2(-9, 9);
+    m = R(-b, a);
+    eq = symForm(Rk(a), Rk(b));
+  }
+  const v = Rval(m);
+  const correct = v > 0 ? 'croissante' : (v < 0 ? 'décroissante' : 'constante');
+  const pourquoi = {
+    'croissante': `La pente vaut <span class="${M}">${rs(m)}</span>, qui est positive : les valeurs de <span class="${M}">x</span> et de <span class="${M}">y</span> varient dans le même sens, donc la fonction est croissante.`,
+    'décroissante': `La pente vaut <span class="${M}">${rs(m)}</span>, qui est négative : les valeurs de <span class="${M}">x</span> et de <span class="${M}">y</span> varient dans des sens opposés, donc la fonction est décroissante.`,
+    'constante': `La pente vaut <span class="${M}">0</span> : la variable dépendante ne varie pas, peu importe la valeur de <span class="${M}">x</span>. La fonction est constante.`,
+  };
+  const faux = {
+    'croissante': `La pente de cette droite est <span class="${M}">${rs(m)}</span> — ce signe ne correspond pas à une fonction croissante.`,
+    'décroissante': `La pente de cette droite est <span class="${M}">${rs(m)}</span> — ce signe ne correspond pas à une fonction décroissante.`,
+    'constante': `La pente de cette droite est <span class="${M}">${rs(m)}</span>, différente de zéro : la fonction n'est donc pas constante.`,
+    'nulle-part': `Le sens de variation se déduit toujours du signe de la pente, quelle que soit la forme sous laquelle l'équation est écrite. Il suffit d'extraire <span class="${M}">m</span>.`,
+  };
+  const cands = ['croissante', 'décroissante', 'constante']
+    .filter(x => x !== correct)
+    .map(x => ({ text: x, why: faux[x] }));
+  cands.push({ text: 'on ne peut pas le déterminer à partir de cette équation', why: faux['nulle-part'] });
+
+  const rappel = forme === 'generale'
+    ? ` <em>(rappel : sous la forme générale, la pente est <span class="${M}">&minus;A / B</span>)</em>`
+    : (forme === 'symetrique' ? ` <em>(rappel : sous la forme symétrique, la pente est <span class="${M}">&minus;b / a</span>)</em>` : '');
+  return mcq('Facile',
+    `Soit la droite d'équation ${mth(eq)}.<br>La fonction représentée par cette droite est :${rappel}`,
+    correct, pourquoi[correct], cands, null);
+}
+
+// F4 — Règle à partir d'une table de valeurs contextualisée  (cahier p. 251, n° 1 : restaurant Le Gourmand)
+function f4_tableContexte(){
+  const contextes = [
+    { nomX: 'Temps écoulé depuis l\'ouverture (en jours)', nomY: 'Nombre de clients servis au restaurant Le Gourmand', intro: `Le tableau ci-dessous met en relation le nombre de clients servis au restaurant <em>Le Gourmand</em> et le temps écoulé depuis son ouverture.` },
+    { nomX: 'Temps écoulé (en heures)', nomY: 'Nombre de billets vendus', intro: `Le tableau ci-dessous met en relation le nombre de billets vendus et le temps écoulé depuis le début de la vente.` },
+    { nomX: 'Nombre de semaines', nomY: 'Montant accumulé (en $)', intro: `Le tableau ci-dessous met en relation le montant accumulé dans un compte d'épargne et le nombre de semaines écoulées.` },
+  ];
+  const c = choice(contextes);
+  const m = R(choice([3, 4, 5, 6, 7, 8, 12, 15, 20, 25]));
+  const b = R(choice([5, 10, 12, 20, 25, 30, 40, 50]));
+  const xs = [0, 1, 2, 3, 4];
+
+  let table = `<table class="valtable"><tr><th>${c.nomX}</th>`;
+  xs.forEach(x => { table += `<td>${frNum(x)}</td>`; });
+  table += `</tr><tr><th>${c.nomY}</th>`;
+  xs.forEach(x => { table += `<td>${frNum(Rval(m) * x + Rval(b))}</td>`; });
+  table += `</tr></table>`;
+
+  const correct = fonc(m, b);
+  const cands = [
+    { text: fonc(b, m), why: `La pente et la valeur initiale sont inversées. La pente est le <em>taux de variation</em> (ce qui s'ajoute à chaque bond de 1), et la valeur initiale est l'image de <span class="${M}">x = 0</span>.` },
+    { text: fonc(m, Rneg(b)), why: `Erreur de signe sur la valeur initiale : la table indique <span class="${M}">${rs(b)}</span> lorsque <span class="${M}">x = 0</span>.` },
+    { text: fonc(m, R(0)), why: `Tu as oublié la valeur initiale. La droite ne passe pas par l'origine : quand <span class="${M}">x = 0</span>, <span class="${M}">y = ${rs(b)}</span>.` },
+    { text: fonc(Radd(m, Rk(1)), b), why: `Le taux de variation ne correspond pas à la table : entre deux colonnes consécutives, <span class="${M}">y</span> augmente de <span class="${M}">${rs(m)}</span>, pas de <span class="${M}">${rs(Radd(m, Rk(1)))}</span>.` },
+  ];
+  return mcq('Facile',
+    `${c.intro}${table}Quelle est la règle de cette fonction ?`,
+    correct,
+    `Le taux de variation est constant : <span class="${M}">&Delta;y / &Delta;x = ${rs(m)} / 1 = ${rs(m)}</span>, donc <span class="${M}">m = ${rs(m)}</span>. La valeur initiale se lit directement à <span class="${M}">x = 0</span> : <span class="${M}">b = ${rs(b)}</span>. D'où <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(m, Radd(b, Rk(i))), why: `Cette valeur initiale ne correspond pas à l'image de <span class="${M}">x = 0</span> dans la table.` })
+  );
+}
+
+// F5 — Forme fonctionnelle -> forme générale  (cahier p. 262, exercices supplémentaires n° 1 et 2)
+function f5_foncVersGen(){
+  const m = pentePropre();
+  const b = R(rinz(-9, 9));
+  // y = (n/d)x + b  =>  n x - d y + d b = 0 , normalisé avec A > 0
+  let A = m.n, B = -m.d, C = m.d * b.n / b.d;
+  if(!Number.isInteger(C)) C = m.d * b.n;      // sécurité (b entier ici)
+  const s = A < 0 ? -1 : 1;
+  A *= s; B *= s; C *= s;
+  const g = gcd(gcd(A, B), C);
+  A /= g; B /= g; C /= g;
+
+  const correct = genForm(A, B, C);
+  const cands = [
+    { text: genForm(A, B, -C), why: `Erreur de signe sur le terme constant : en déplaçant <span class="${M}">${rs(b)}</span> du côté gauche, il conserve son signe une fois toute l'équation multipliée par le dénominateur.` },
+    { text: genForm(A, -B, C), why: `Erreur de signe sur le coefficient de <span class="${M}">y</span>. En passant <span class="${M}">y</span> à gauche, il devient <span class="${M}">&minus;y</span> avant d'être multiplié par le dénominateur.` },
+    { text: genForm(A, B, b.n), why: `Tu as oublié de multiplier <em>tous</em> les termes par le dénominateur de la pente, y compris la valeur initiale.` },
+    { text: genForm(B, A, C), why: `Les coefficients de <span class="${M}">x</span> et de <span class="${M}">y</span> sont permutés : <span class="${M}">A</span> vient du numérateur de la pente, <span class="${M}">B</span> de son dénominateur.` },
+  ];
+  return mcq('Facile',
+    `L'équation d'une droite est donnée sous la forme fonctionnelle ${mth(fonc(m, b))}.<br>Écris l'équation de cette droite sous la forme générale ${mth('Ax + By + C = 0')}.`,
+    correct,
+    `On déplace tous les termes du même côté : <span class="${M}">${xTerm(m)} &minus; y${pm(b)} = 0</span>. En multipliant par le dénominateur de la pente puis en rendant <span class="${M}">A</span> positif, on obtient <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: genForm(A, B, C + i), why: `Le terme constant ne correspond pas à la valeur initiale de départ multipliée par le dénominateur de la pente.` })
+  );
+}
+
+// F6 — Forme générale -> forme fonctionnelle  (cahier p. 262, exercice supplémentaire n° 3)
+function f6_genVersFonc(){
+  const A = rinz(-9, 9);
+  let B = rinz(-9, 9);
+  const C = rinz(-12, 12);
+  const m = R(-A, B), b = R(-C, B);
+  const correct = fonc(m, b);
+  const cands = [
+    { text: fonc(Rneg(m), b), why: `Erreur de signe sur la pente : en isolant <span class="${M}">y</span>, on obtient <span class="${M}">m = &minus;A / B</span>, pas <span class="${M}">A / B</span>.` },
+    { text: fonc(m, Rneg(b)), why: `Erreur de signe sur la valeur initiale : <span class="${M}">b = &minus;C / B</span>.` },
+    { text: fonc(Rinv(Rneg(m)), b), why: `Tu as inversé le rapport. La pente est <span class="${M}">&minus;A / B</span> : le coefficient de <span class="${M}">x</span> au numérateur, celui de <span class="${M}">y</span> au dénominateur.` },
+    { text: fonc(R(-A), R(-C)), why: `Tu as oublié de diviser par le coefficient de <span class="${M}">y</span>. Isoler <span class="${M}">y</span> exige de diviser <em>toute</em> l'équation par <span class="${M}">B</span>.` },
+  ];
+  return mcq('Facile',
+    `L'équation d'une droite est donnée sous la forme générale ${mth(genForm(A, B, C))}.<br>Écris l'équation de cette droite sous la forme fonctionnelle.`,
+    correct,
+    `On isole <span class="${M}">y</span> : <span class="${M}">${frNum(B)}y = ${polyTerms([{c:-A, v:'x'}, {c:-C, v:''}])}</span>, puis on divise par <span class="${M}">${frNum(B)}</span>. On obtient <span class="${M}">m = &minus;A / B = ${rs(m)}</span> et <span class="${M}">b = &minus;C / B = ${rs(b)}</span>, donc <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(m, Radd(b, Rk(i))), why: `La valeur initiale ne correspond pas à <span class="${M}">&minus;C / B</span>.` })
+  );
+}
+
+// F7 — Lecture de graphique : règle d'une droite tracée  (cahier p. 251, n° 2)
+function f7_lectureRegle(){
+  const m = R(choice([-3, -2, -1, 1, 2, 3]));
+  const b = R(ri(-4, 4));
+  const xa = choice([2, 3]);
+  const ya = Rval(m) * xa + Rval(b);
+  // fenêtre calculée à partir des deux points marqués, arrondie au pas de 2,
+  // pour qu'aucune étiquette ne sorte du cadre
+  const ySpan = Math.max(6, Math.ceil((Math.max(Math.abs(Rval(b)), Math.abs(ya)) + 2) / 2) * 2);
+  const graph = {
+    xMin: -6, xMax: 6, yMin: -ySpan, yMax: ySpan,
+    lines: [{ m: Rval(m), b: Rval(b) }],
+    points: [
+      { x: 0, y: Rval(b), label: pt(0, Rval(b)) },
+      { x: xa, y: ya, label: pt(xa, ya) },
+    ],
+  };
+  const correct = fonc(m, b);
+  const cands = [
+    { text: fonc(Rneg(m), b), why: `Le signe de la pente est inversé. Sur le graphique, la droite ${Rval(m) > 0 ? 'monte' : 'descend'} de gauche à droite, donc la pente est ${Rval(m) > 0 ? 'positive' : 'négative'}.` },
+    { text: fonc(m, Rneg(b)), why: `Erreur de signe sur la valeur initiale : la droite coupe l'axe des <span class="${M}">y</span> à <span class="${M}">${rs(b)}</span>.` },
+    { text: fonc(b, m), why: `La pente et la valeur initiale sont permutées. La valeur initiale se lit à l'intersection avec l'axe des <span class="${M}">y</span> ; la pente se calcule avec <span class="${M}">&Delta;y / &Delta;x</span> entre les deux points marqués.` },
+    { text: fonc(Rinv(m), b), why: `Tu as inversé le rapport de la pente : c'est l'accroissement vertical divisé par l'accroissement horizontal, et non l'inverse.` },
+  ];
+  return mcq('Facile',
+    `Détermine la règle de la fonction illustrée ci-dessous, à partir des deux points marqués.`,
+    correct,
+    `La droite coupe l'axe des <span class="${M}">y</span> à <span class="${M}">${rs(b)}</span>, donc <span class="${M}">b = ${rs(b)}</span>. Entre les deux points marqués, <span class="${M}">&Delta;y / &Delta;x = ${frNum(Rval(m) * xa)} / ${frNum(xa)} = ${rs(m)}</span>. D'où <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(m, Radd(b, Rk(i))), why: `Cette valeur initiale ne correspond pas au point où la droite coupe l'axe des <span class="${M}">y</span>.` }),
+    { graph }
+  );
+}
+
+// F8 — Distance entre deux points, cas simple  (cahier p. 269 : A(4,1), B(16,17), C(16,1))
+function f8_distanceSimple(){
+  const triplets = [[3,4,5], [6,8,10], [5,12,13], [8,15,17], [9,12,15], [12,16,20], [7,24,25], [12,5,13]];
+  const t = choice(triplets);
+  const sx = choice([1, -1]), sy = choice([1, -1]);
+  const x1 = ri(-6, 6), y1 = ri(-6, 6);
+  const x2 = x1 + sx * t[0], y2 = y1 + sy * t[1];
+  const noms = choice([['A','B'], ['X','Y'], ['C','D'], ['E','F']]);
+  const correct = `${frNum(t[2])} unités`;
+  const cands = [
+    { text: `${frNum(t[0] + t[1])} unités`, why: `Tu as additionné les accroissements. La formule impose d'élever chaque accroissement au carré, d'additionner, <em>puis</em> d'extraire la racine : <span class="${M}">&radic;(a&sup2; + b&sup2;) &ne; a + b</span>.` },
+    { text: `${frNum(t[2] * t[2])} unités`, why: `C'est le carré de la distance. Il reste à extraire la racine carrée.` },
+    { text: `${frNum(Math.abs(t[1] - t[0]))} unités`, why: `Tu as soustrait les accroissements. La formule de la distance additionne les carrés des deux accroissements.` },
+    { text: `${frNum(Math.round((t[0] + t[1]) / 2 * 100) / 100)} unités`, why: `C'est la moyenne des accroissements, ce qui n'a pas de lien avec la formule de la distance.` },
+  ];
+  return mcq('Facile',
+    `Calcule la distance entre les points ${mth(noms[0] + ' ' + pt(x1, y1))} et ${mth(noms[1] + ' ' + pt(x2, y2))}.`,
+    correct,
+    `<span class="${M}">d(${noms[0]}, ${noms[1]}) = &radic;((${frNum(x2)} &minus; (${frNum(x1)}))&sup2; + (${frNum(y2)} &minus; (${frNum(y1)}))&sup2;) = &radic;(${frNum(t[0])}&sup2; + ${frNum(t[1])}&sup2;) = &radic;${frNum(t[0]*t[0] + t[1]*t[1])} = ${frNum(t[2])}</span> unités.`,
+    cands,
+    i => ({ text: `${frNum(t[2] + i)} unités`, why: `Cette valeur ne correspond pas au résultat de la formule de la distance.` })
+  );
+}
+
+// F9 — Milieu d'un segment  (cahier p. 269 : « moyenne des points aux extrémités »)
+function f9_milieu(){
+  const x1 = ri(-9, 9), y1 = ri(-9, 9);
+  const dx = choice([2, 4, 6, 8, -2, -4, -6, -8]), dy = choice([2, 4, 6, 8, -2, -4, -6, -8]);
+  const x2 = x1 + dx, y2 = y1 + dy;
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  const noms = choice([['A','B'], ['P','Q'], ['M','N']]);
+  const correct = pt(mx, my);
+  const cands = [
+    { text: pt(dx / 2, dy / 2), why: `Tu as fait la moyenne des <em>différences</em> de coordonnées. Le point milieu est la moyenne des coordonnées elles-mêmes : <span class="${M}">((x<sub>1</sub> + x<sub>2</sub>) / 2, (y<sub>1</sub> + y<sub>2</sub>) / 2)</span>.` },
+    { text: pt(x1 + x2, y1 + y2), why: `Tu as additionné les coordonnées sans diviser par 2. Le milieu est une <em>moyenne</em>.` },
+    { text: pt(my, mx), why: `Les deux coordonnées du milieu sont permutées : l'abscisse se calcule avec les abscisses, l'ordonnée avec les ordonnées.` },
+    { text: pt(mx, (y1 - y2) / 2), why: `L'ordonnée du milieu est la moyenne des ordonnées, donc une <em>somme</em> divisée par 2, pas une différence.` },
+  ];
+  return mcq('Facile',
+    `Détermine les coordonnées du point milieu du segment ${mth(seg(noms[0], noms[1]))}, où ${mth(noms[0] + ' ' + pt(x1, y1))} et ${mth(noms[1] + ' ' + pt(x2, y2))}.`,
+    correct,
+    `Le point milieu est la moyenne des coordonnées des extrémités : <span class="${M}">((${frNum(x1)} + ${frNum(x2)}) / 2, (${frNum(y1)} + ${frNum(y2)}) / 2) = ${correct}</span>.`,
+    cands,
+    i => ({ text: pt(mx + i, my), why: `Cette abscisse n'est pas la moyenne des abscisses des deux extrémités.` })
+  );
+}
+
+// ============================================================
+// MOYEN — 13 générateurs
+// ============================================================
+
+// M1 — Calculer f(k) à partir de deux points  (cahier p. 252, n° 4 d)
+function m1_imageDeK(){
+  const m = pentePropre();
+  const x1 = ri(-5, 5), y1 = ri(-8, 8);
+  const x2 = x1 + m.d * choice([1, 2]), y2 = y1 + m.n * (x2 - x1) / m.d;
+  const b = Rsub(Rk(y1), Rmul(m, Rk(x1)));
+  let k = x1 + m.d * choice([2, 3, -2, -3, 4]);
+  const val = Radd(Rmul(m, Rk(k)), b);
+  const correct = frNum(Rval(val));
+  const cands = [
+    { text: frNum(Rval(Radd(Rmul(Rneg(m), Rk(k)), b))), why: `Le signe de la pente a été inversé lors du calcul de la règle.` },
+    { text: frNum(Rval(Rmul(m, Rk(k)))), why: `Tu as oublié la valeur initiale : <span class="${M}">f(x) = mx + b</span>, il faut ajouter <span class="${M}">b = ${rs(b)}</span>.` },
+    { text: frNum(Rval(Radd(Rmul(Rinv(m), Rk(k)), b))), why: `La pente a été inversée : c'est <span class="${M}">&Delta;y / &Delta;x</span>, pas <span class="${M}">&Delta;x / &Delta;y</span>.` },
+    { text: frNum(Rval(Rsub(Rmul(m, Rk(k)), b))), why: `Erreur de signe sur la valeur initiale au moment de la substitution.` },
+  ];
+  return mcq('Moyen',
+    `La droite ${mth('AB')} passe par les points ${mth('A ' + pt(x1, y1))} et ${mth('B ' + pt(x2, y2))}.<br>Détermine ${mth('f(' + frNum(k) + ')')}.`,
+    correct,
+    `Pente : <span class="${M}">m = ${rs(m)}</span>. Valeur initiale : <span class="${M}">b = ${frNum(y1)} &minus; (${rs(m)})(${frNum(x1)}) = ${rs(b)}</span>. Donc <span class="${M}">f(${frNum(k)}) = (${rs(m)})(${frNum(k)}) + ${rs(b)} = ${correct}</span>.`,
+    cands,
+    i => ({ text: frNum(Rval(val) + i), why: `Cette valeur ne correspond pas à l'image de <span class="${M}">${frNum(k)}</span> par la règle de la droite ${mth('AB')}.` })
+  );
+}
+
+// M2 — Valeur de x associée à une image donnée  (cahier p. 252, n° 4 e : « image de -39 »)
+function m2_preimage(){
+  const m = R(choice([2, 3, 4, 5, -2, -3, -4, -5]));
+  const x1 = ri(-5, 5), y1 = ri(-8, 8);
+  const x2 = x1 + choice([1, 2, 3]);
+  const y2 = y1 + m.n * (x2 - x1);
+  const b = Rsub(Rk(y1), Rmul(m, Rk(x1)));
+  const xt = ri(-9, 9) + (ri(-9, 9) === 0 ? 1 : 0);
+  const yt = Rval(Radd(Rmul(m, Rk(xt)), b));
+  const correct = frNum(xt);
+  const cands = [
+    { text: frNum(Rval(Rdiv(Rsub(Rk(yt), b), Rneg(m)))), why: `Erreur de signe sur la pente en isolant <span class="${M}">x</span>.` },
+    { text: frNum(Rval(Rdiv(Radd(Rk(yt), b), m))), why: `Erreur de signe sur la valeur initiale : il faut <em>soustraire</em> <span class="${M}">b</span> avant de diviser par la pente.` },
+    { text: frNum(yt), why: `C'est l'image, pas la valeur de <span class="${M}">x</span>. Il faut résoudre l'équation <span class="${M}">${frNum(yt)} = mx + b</span> pour <span class="${M}">x</span>.` },
+    { text: frNum(Rval(Rmul(m, Rsub(Rk(yt), b)))), why: `Tu as multiplié par la pente au lieu de diviser par elle.` },
+  ];
+  return mcq('Moyen',
+    `La droite ${mth('AB')} passe par les points ${mth('A ' + pt(x1, y1))} et ${mth('B ' + pt(x2, y2))}.<br>Détermine la valeur de ${mth('x')} associée à une image de ${mth(frNum(yt))}.`,
+    correct,
+    `La règle est <span class="${M}">${fonc(m, b)}</span>. On pose <span class="${M}">${frNum(yt)} = ${xTerm(m)}${pm(b)}</span> et on isole <span class="${M}">x</span> : <span class="${M}">x = ${correct}</span>.`,
+    cands,
+    i => ({ text: frNum(xt + i), why: `Cette valeur de <span class="${M}">x</span> ne donne pas l'image demandée.` })
+  );
+}
+
+// M3 — Forme fonctionnelle -> forme symétrique  (cahier p. 258, tableau)
+function m3_foncVersSym(){
+  const x0 = rinz2(-12, 12), y0 = rinz2(-12, 12);
+  const m = R(-y0, x0), b = R(y0);
+  const correct = symForm(Rk(x0), Rk(y0));
+  const cands = [
+    { text: symForm(Rk(y0), Rk(x0)), why: `Les deux dénominateurs sont permutés. Sous la forme symétrique <span class="${M}">x/a + y/b = 1</span>, le paramètre <span class="${M}">a</span> est l'<em>abscisse</em> à l'origine (sous le <span class="${M}">x</span>) et <span class="${M}">b</span> l'<em>ordonnée</em> à l'origine (sous le <span class="${M}">y</span>).` },
+    { text: symForm(Rk(-x0), Rk(y0)), why: `Erreur de signe sur l'abscisse à l'origine : en posant <span class="${M}">y = 0</span>, on obtient <span class="${M}">x<sub>0</sub> = &minus;b / m = ${frNum(x0)}</span>.` },
+    { text: symForm(Rk(x0), Rk(-y0)), why: `Erreur de signe sur l'ordonnée à l'origine : elle vaut exactement la valeur initiale <span class="${M}">b = ${frNum(y0)}</span>.` },
+    { text: symForm(m, Rk(y0)), why: `Tu as placé la pente au dénominateur du <span class="${M}">x</span>. C'est l'abscisse à l'origine qu'il faut y mettre, obtenue en posant <span class="${M}">y = 0</span>.` },
+  ];
+  return mcq('Moyen',
+    `L'équation d'une droite est donnée sous la forme fonctionnelle ${mth(fonc(m, b))}.<br>Écris l'équation de cette droite sous la forme symétrique.`,
+    correct,
+    `L'ordonnée à l'origine est la valeur initiale : <span class="${M}">b = ${frNum(y0)}</span>. Pour l'abscisse à l'origine, on pose <span class="${M}">y = 0</span> : <span class="${M}">x<sub>0</sub> = ${frNum(x0)}</span>. On place ces deux valeurs aux dénominateurs : <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: symForm(Rk(x0 + i), Rk(y0)), why: `Ce dénominateur ne correspond pas à l'abscisse à l'origine de la droite donnée.` })
+  );
+}
+
+// M4 — Forme symétrique -> forme fonctionnelle  (cahier p. 258 et p. 262, n° 6)
+function m4_symVersFonc(){
+  let a = rinz2(-9, 9), b = rinz2(-12, 12);
+  const m = R(-b, a);
+  const correct = fonc(m, Rk(b));
+  const cands = [
+    { text: fonc(Rneg(m), Rk(b)), why: `Erreur de signe sur la pente : sous la forme symétrique, la pente vaut <span class="${M}">&minus;b / a</span>.` },
+    { text: fonc(R(-a, b), Rk(b)), why: `Le rapport est inversé : la pente est <span class="${M}">&minus;b / a</span>, avec l'ordonnée à l'origine au numérateur.` },
+    { text: fonc(m, Rk(a)), why: `Tu as utilisé l'abscisse à l'origine comme valeur initiale. C'est <span class="${M}">b = ${frNum(b)}</span>, le dénominateur du <span class="${M}">y</span>, qui est l'ordonnée à l'origine.` },
+    { text: fonc(Rk(a), Rk(b)), why: `L'abscisse à l'origine n'est pas la pente. Il faut isoler <span class="${M}">y</span> dans l'équation symétrique pour obtenir <span class="${M}">m = &minus;b / a</span>.` },
+  ];
+  return mcq('Moyen',
+    `L'équation d'une droite est donnée sous la forme symétrique ${mth(symForm(Rk(a), Rk(b)))}.<br>Écris l'équation de cette droite sous la forme fonctionnelle.`,
+    correct,
+    `Sous la forme symétrique, <span class="${M}">a = ${frNum(a)}</span> est l'abscisse à l'origine et <span class="${M}">b = ${frNum(b)}</span> l'ordonnée à l'origine. La pente vaut <span class="${M}">&minus;b / a = ${rs(m)}</span> et la valeur initiale est <span class="${M}">${frNum(b)}</span>, d'où <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(m, Rk(b + i)), why: `Cette valeur initiale ne correspond pas au dénominateur du terme en <span class="${M}">y</span>.` })
+  );
+}
+
+// M5 — Extraire pente, x0, y0 d'une forme symétrique  (cahier p. 255)
+function m5_paramsSym(){
+  let a = rinz2(-12, 12), b = rinz2(-12, 12);
+  const m = R(-b, a);
+  const fmt = (p, xx, yy) => `pente = ${p}, x<sub>0</sub> = ${xx}, y<sub>0</sub> = ${yy}`;
+  const correct = fmt(rs(m), rs(Rk(a)), rs(Rk(b)));
+  const cands = [
+    { text: fmt(rs(Rneg(m)), rs(Rk(a)), rs(Rk(b))), why: `Le signe de la pente est inversé : sous la forme symétrique, la pente est <span class="${M}">&minus;b / a</span>.` },
+    { text: fmt(rs(m), rs(Rk(b)), rs(Rk(a))), why: `Le zéro et la valeur initiale sont permutés. Le dénominateur sous le <span class="${M}">x</span> est l'abscisse à l'origine ; celui sous le <span class="${M}">y</span> est l'ordonnée à l'origine.` },
+    { text: fmt(rs(R(-a, b)), rs(Rk(a)), rs(Rk(b))), why: `Le rapport de la pente est inversé : <span class="${M}">&minus;b / a</span>, et non <span class="${M}">&minus;a / b</span>.` },
+    { text: fmt(rs(R(b, a)), rs(Rk(-a)), rs(Rk(-b))), why: `Les signes des trois paramètres sont inversés. Les dénominateurs se lisent tels quels dans l'équation symétrique.` },
+  ];
+  return mcq('Moyen',
+    `Soit la droite d'équation ${mth(symForm(Rk(a), Rk(b)))}.<br>Détermine sa pente, son abscisse à l'origine ${mth('x<sub>0</sub>')} et son ordonnée à l'origine ${mth('y<sub>0</sub>')}.`,
+    correct,
+    `Sous la forme symétrique <span class="${M}">x/a + y/b = 1</span> : <span class="${M}">x<sub>0</sub> = a = ${frNum(a)}</span>, <span class="${M}">y<sub>0</sub> = b = ${frNum(b)}</span>, et la pente vaut <span class="${M}">&minus;b / a = ${rs(m)}</span>.`,
+    cands,
+    i => ({ text: fmt(rs(Radd(m, Rk(i))), rs(Rk(a)), rs(Rk(b))), why: `Cette pente ne correspond pas au rapport <span class="${M}">&minus;b / a</span>.` })
+  );
+}
+
+// M6 — Extraire pente, x0, y0 d'une forme générale  (cahier p. 256 et p. 257, synthèse)
+function m6_paramsGen(){
+  const A = rinz(-9, 9), B = rinz(-9, 9), C = rinz(-12, 12);
+  const m = R(-A, B), x0 = R(-C, A), y0 = R(-C, B);
+  const fmt = (p, xx, yy) => `pente = ${p}, x<sub>0</sub> = ${xx}, y<sub>0</sub> = ${yy}`;
+  const correct = fmt(rs(m), rs(x0), rs(y0));
+  const cands = [
+    { text: fmt(rs(Rneg(m)), rs(x0), rs(y0)), why: `Le signe de la pente est inversé : sous la forme générale, la pente vaut <span class="${M}">&minus;A / B</span>.` },
+    { text: fmt(rs(m), rs(y0), rs(x0)), why: `Le zéro et la valeur initiale sont permutés : <span class="${M}">x<sub>0</sub> = &minus;C / A</span> (on divise par le coefficient de <span class="${M}">x</span>) et <span class="${M}">y<sub>0</sub> = &minus;C / B</span>.` },
+    { text: fmt(rs(m), rs(Rneg(x0)), rs(Rneg(y0))), why: `Erreur de signe sur les deux coordonnées à l'origine : elles valent <span class="${M}">&minus;C / A</span> et <span class="${M}">&minus;C / B</span>.` },
+    { text: fmt(rs(Rinv(Rneg(m))), rs(x0), rs(y0)), why: `Le rapport de la pente est inversé : le coefficient de <span class="${M}">x</span> va au numérateur.` },
+  ];
+  return mcq('Moyen',
+    `Soit la droite d'équation ${mth(genForm(A, B, C))}.<br>Détermine sa pente, son abscisse à l'origine ${mth('x<sub>0</sub>')} et son ordonnée à l'origine ${mth('y<sub>0</sub>')}.`,
+    correct,
+    `Sous la forme générale <span class="${M}">Ax + By + C = 0</span> : pente <span class="${M}">= &minus;A / B = ${rs(m)}</span>, <span class="${M}">x<sub>0</sub> = &minus;C / A = ${rs(x0)}</span>, <span class="${M}">y<sub>0</sub> = &minus;C / B = ${rs(y0)}</span>.`,
+    cands,
+    i => ({ text: fmt(rs(Radd(m, Rk(i))), rs(x0), rs(y0)), why: `Cette pente ne correspond pas au rapport <span class="${M}">&minus;A / B</span>.` })
+  );
+}
+
+// --- utilitaire commun M7 / M8 : les 4 positions relatives du cahier (p. 267) ---
+const POSITIONS = [
+  'confondues',
+  'parallèles distinctes',
+  'perpendiculaires',
+  'sécantes, sans être perpendiculaires',
+];
+function positionWhy(kind, m1, m2, b1, b2){
+  const W = {
+    'confondues': `Les deux équations représentent la <em>même</em> droite : même pente (<span class="${M}">${rs(m1)}</span>) et mêmes coordonnées à l'origine. Elles ont tous leurs points en commun.`,
+    'parallèles distinctes': `Les pentes sont égales (<span class="${M}">${rs(m1)}</span>) mais les valeurs initiales diffèrent (<span class="${M}">${rs(b1)}</span> et <span class="${M}">${rs(b2)}</span>) : les droites n'ont aucun point en commun.`,
+    'perpendiculaires': `Les pentes sont <span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span> : leur produit vaut <span class="${M}">&minus;1</span>. Les droites se rencontrent en formant un angle droit.`,
+    'sécantes, sans être perpendiculaires': `Les pentes <span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span> sont différentes, mais leur produit ne vaut pas <span class="${M}">&minus;1</span> : les droites se coupent en un seul point, sans angle droit.`,
+  };
+  return W[kind];
+}
+function positionFaux(kind, m1, m2){
+  const W = {
+    'confondues': `Pour être confondues, les deux droites devraient avoir à la fois la même pente et la même valeur initiale. Ici les pentes sont <span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span>.`,
+    'parallèles distinctes': `Des parallèles distinctes ont la même pente et des valeurs initiales différentes. Ce n'est pas le cas ici (<span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span>).`,
+    'perpendiculaires': `Deux droites sont perpendiculaires seulement si le produit de leurs pentes vaut <span class="${M}">&minus;1</span>. Ici <span class="${M}">(${rs(m1)}) &times; (${rs(m2)}) &ne; &minus;1</span>.`,
+    'sécantes, sans être perpendiculaires': `Il faudrait que les pentes soient différentes sans que leur produit vaille <span class="${M}">&minus;1</span>. Vérifie de nouveau les deux pentes : <span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span>.`,
+  };
+  return W[kind];
+}
+
+// M7 — Position relative de deux droites données sous deux formes différentes  (cahier p. 264 à 267)
+function m7_positionRelative(){
+  const kind = choice(POSITIONS);
+  let m1 = pentePropre();
+  let b1 = R(rinz(-9, 9));
+  let m2, b2;
+  if(kind === 'confondues'){ m2 = m1; b2 = b1; }
+  else if(kind === 'parallèles distinctes'){ m2 = m1; b2 = Radd(b1, Rk(choice([2, 3, 4, -2, -3, -4]))); }
+  else if(kind === 'perpendiculaires'){ m2 = Rneg(Rinv(m1)); b2 = R(rinz(-9, 9)); }
+  else {
+    m2 = pentePropre();
+    let g = 0;
+    while((Req(m2, m1) || Req(m2, Rneg(Rinv(m1)))) && g++ < 40) m2 = pentePropre();
+    if(Req(m2, m1) || Req(m2, Rneg(Rinv(m1)))) m2 = Radd(m1, Rk(3));
+    b2 = R(rinz(-9, 9));
+  }
+  // droite 1 sous forme fonctionnelle, droite 2 sous forme générale
+  const A2 = m2.n, B2 = -m2.d, C2 = m2.d * b2.n / b2.d;
+  const g2 = gcd(gcd(A2, B2), Math.round(C2));
+  const eq2 = genForm(A2 / g2, B2 / g2, Math.round(C2) / g2);
+
+  const cands = POSITIONS.filter(p => p !== kind).map(p => ({ text: p, why: positionFaux(p, m1, m2) }));
+  return mcq('Moyen',
+    `Soit les deux droites ${mth('d<sub>1</sub> : ' + fonc(m1, b1))} et ${mth('d<sub>2</sub> : ' + eq2)}.<br>Quelle est leur position relative ?`,
+    kind, positionWhy(kind, m1, m2, b1, b2), cands, null);
+}
+
+// M8 — AB et CD parallèles, perpendiculaires ou sécantes, à partir de 4 points  (cahier p. 268, n° 1)
+function m8_quatrePoints(){
+  const kind = choice(POSITIONS);
+  const m1 = pentePropre();
+  let m2;
+  if(kind === 'confondues' || kind === 'parallèles distinctes') m2 = m1;
+  else if(kind === 'perpendiculaires') m2 = Rneg(Rinv(m1));
+  else {
+    m2 = pentePropre();
+    let g = 0;
+    while((Req(m2, m1) || Req(m2, Rneg(Rinv(m1)))) && g++ < 40) m2 = pentePropre();
+    if(Req(m2, m1) || Req(m2, Rneg(Rinv(m1)))) m2 = Radd(m1, Rk(3));
+  }
+  const ax = ri(-7, 3), ay = ri(-7, 5);
+  const bx = ax + m1.d, by = ay + m1.n;
+  let cx, cy;
+  if(kind === 'confondues'){ cx = ax + 2 * m1.d; cy = ay + 2 * m1.n; }
+  else {
+    cx = ri(-7, 5); cy = ri(-7, 5);
+    // s'assurer que C n'est pas sur AB quand les droites doivent être distinctes
+    let g = 0;
+    while(Rval(Rsub(Rk(cy - ay), Rmul(m1, Rk(cx - ax)))) === 0 && g++ < 40){ cx = ri(-7, 5); cy = ri(-7, 5); }
+    if(Rval(Rsub(Rk(cy - ay), Rmul(m1, Rk(cx - ax)))) === 0) cy = cy + 1;
+  }
+  const dx = cx + m2.d, dy = cy + m2.n;
+  const b1 = Rsub(Rk(ay), Rmul(m1, Rk(ax)));
+  const b2 = Rsub(Rk(cy), Rmul(m2, Rk(cx)));
+
+  const cands = POSITIONS.filter(p => p !== kind).map(p => ({ text: p, why: positionFaux(p, m1, m2) }));
+  return mcq('Moyen',
+    `Soit ${mth('A ' + pt(ax, ay))}, ${mth('B ' + pt(bx, by))}, ${mth('C ' + pt(cx, cy))} et ${mth('D ' + pt(dx, dy))}.<br>Vérifie, à partir de la pente, la position relative des droites ${mth('AB')} et ${mth('CD')}.`,
+    kind,
+    `Pente de <span class="${M}">AB</span> : <span class="${M}">${rs(m1)}</span>. Pente de <span class="${M}">CD</span> : <span class="${M}">${rs(m2)}</span>. ` + positionWhy(kind, m1, m2, b1, b2),
+    cands, null);
+}
+
+// M9 — Distance avec radical à simplifier  (cahier p. 270, n° 1)
+function m9_distanceRadical(){
+  let dx, dy, n, sim;
+  let guard = 0;
+  do {
+    dx = choice([1, 2, 3, 4, 5, 6, 7, 8]) * choice([1, -1]);
+    dy = choice([1, 2, 3, 4, 5, 6, 7, 8]) * choice([1, -1]);
+    n = dx * dx + dy * dy;
+    sim = simplifySqrt(n);
+  } while((sim.r === 1 || sim.k === 1) && guard++ < 200);   // on veut k*sqrt(r) avec k>1 et r>1
+  if(sim.r === 1 || sim.k === 1){ dx = 2; dy = 4; n = 20; sim = simplifySqrt(20); }
+
+  const x1 = ri(-6, 6), y1 = ri(-6, 6);
+  const x2 = x1 + dx, y2 = y1 + dy;
+  const correct = `${radStr(n)} unités`;
+  const cands = [
+    { text: `${sqrtStr(n)} unités`, why: `Le calcul est bon, mais le radical n'est pas simplifié : <span class="${M}">&radic;${frNum(n)} = ${radStr(n)}</span> puisque <span class="${M}">${frNum(n)} = ${frNum(sim.k * sim.k)} &times; ${frNum(sim.r)}</span>.` },
+    { text: `${frNum(Math.abs(dx) + Math.abs(dy))} unités`, why: `Tu as additionné les accroissements. <span class="${M}">&radic;(a&sup2; + b&sup2;) &ne; a + b</span> : il faut additionner les carrés <em>avant</em> d'extraire la racine.` },
+    { text: `${frNum(n)} unités`, why: `C'est le carré de la distance. Il reste à extraire la racine carrée.` },
+    (Math.abs(dx) !== Math.abs(dy)
+      ? { text: `${radStr(Math.abs(dx * dx - dy * dy))} unités`, why: `Les carrés des accroissements s'<em>additionnent</em> dans la formule de la distance, ils ne se soustraient pas.` }
+      : null),
+    { text: `${frNum(sim.k + sim.r)} unités`, why: `Un coefficient sorti du radical ne s'additionne pas à ce qui reste sous le radical : <span class="${M}">${frNum(sim.k)}&radic;${frNum(sim.r)}</span> est un produit.` },
+  ];
+  return mcq('Moyen',
+    `Calcule la distance entre ${mth('A ' + pt(x1, y1))} et ${mth('B ' + pt(x2, y2))}. Donne la valeur exacte, sous la forme d'un radical simplifié.`,
+    correct,
+    `<span class="${M}">d(A, B) = &radic;((${frNum(dx)})&sup2; + (${frNum(dy)})&sup2;) = &radic;${frNum(n)}</span>. Comme <span class="${M}">${frNum(n)} = ${frNum(sim.k * sim.k)} &times; ${frNum(sim.r)}</span>, la valeur exacte est <span class="${M}">${radStr(n)}</span> unités (environ ${r2(Math.sqrt(n))}).`,
+    cands,
+    i => ({ text: `${radStr(n)} + ${frNum(i)} unités`, why: `Cette expression ne correspond pas au résultat de la formule de la distance.` })
+  );
+}
+
+// M10 — L'erreur de Julie : sqrt(a+b) traité comme sqrt(a)+sqrt(b)  (cahier p. 269, n° 9)
+function m10_erreurJulie(){
+  const p = choice([[6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [8, 15, 17], [9, 12, 15]]);
+  const dx = p[0] * choice([1, -1]), dy = p[1] * choice([1, -1]);
+  const x1 = ri(-4, 4), y1 = ri(-4, 4);
+  const x2 = x1 + dx, y2 = y1 + dy;
+  const a = dx * dx, b = dy * dy, n = a + b;
+  const faux = Math.abs(dx) + Math.abs(dy);
+  const P = choice(PRENOMS);
+  const prenom = P.nom, accord = P.f ? 'a-t-elle' : 'a-t-il';
+
+  const demarche = `
+    <div class="demarche">
+      <span class="${M}">d(A, B) = &radic;((${frNum(x2)} &minus; (${frNum(x1)}))&sup2; + (${frNum(y2)} &minus; (${frNum(y1)}))&sup2;)</span><br>
+      <span class="${M}">d(A, B) = &radic;((${frNum(dx)})&sup2; + (${frNum(dy)})&sup2;)</span><br>
+      <span class="${M}">d(A, B) = &radic;(${frNum(a)} + ${frNum(b)})</span><br>
+      <span class="${M}">d(A, B) = &radic;${frNum(a)} + &radic;${frNum(b)}</span><br>
+      <span class="${M}">d(A, B) = ${frNum(Math.abs(dx))} + ${frNum(Math.abs(dy))}</span><br>
+      <span class="${M}">d(A, B) = ${frNum(faux)}</span> unités
+    </div>`;
+
+  const correct = `Séparer la racine d'une somme en une somme de racines : <span class="${M}">&radic;(a + b) &ne; &radic;a + &radic;b</span>`;
+  const cands = [
+    { text: `Utiliser la formule de la distance au lieu de celle du point milieu`, why: `La question demande bien une distance, et la formule employée est la bonne. L'erreur se situe dans une des étapes de calcul, pas dans le choix de la formule.` },
+    { text: `Soustraire les coordonnées dans le mauvais ordre`, why: `L'ordre de la soustraction n'a aucun effet ici : chaque accroissement est ensuite élevé au carré, ce qui élimine le signe. Le problème est ailleurs.` },
+    { text: `Oublier d'élever les accroissements au carré`, why: `Les deux accroissements sont bien élevés au carré aux lignes 2 et 3 de la démarche. L'erreur survient plus loin.` },
+    { text: `Additionner les carrés au lieu de les multiplier`, why: `La formule de la distance additionne effectivement les carrés des accroissements : cette étape est correcte.` },
+  ];
+  return mcq('Moyen',
+    `${prenom} a calculé la distance entre ${mth('A ' + pt(x1, y1))} et ${mth('B ' + pt(x2, y2))} de la façon suivante.${demarche}Quelle erreur ${prenom} ${accord} commise ?`,
+    correct,
+    `La racine carrée ne se distribue pas sur une addition : <span class="${M}">&radic;(${frNum(a)} + ${frNum(b)}) = &radic;${frNum(n)} = ${frNum(p[2])}</span>, alors que <span class="${M}">&radic;${frNum(a)} + &radic;${frNum(b)} = ${frNum(faux)}</span>. La bonne réponse est donc <span class="${M}">${frNum(p[2])}</span> unités, et non <span class="${M}">${frNum(faux)}</span>.`,
+    cands, null);
+}
+
+// M11 — Point d'intersection de deux droites sous forme fonctionnelle  (cahier p. 271, méthode par comparaison)
+function m11_intersectionFonc(){
+  const px = ri(-7, 7), py = ri(-9, 9);
+  const m1 = R(choice([1, 2, 3, 4, -1, -2, -3, -4]));
+  let m2 = R(choice([1, 2, 3, 4, 5, -1, -2, -3, -4, -5]));
+  let g = 0;
+  while(Req(m2, m1) && g++ < 40) m2 = R(choice([1, 2, 3, 4, 5, -1, -2, -3, -4, -5]));
+  if(Req(m2, m1)) m2 = Radd(m1, Rk(2));
+  const b1 = Rsub(Rk(py), Rmul(m1, Rk(px)));
+  const b2 = Rsub(Rk(py), Rmul(m2, Rk(px)));
+  const correct = pt(px, py);
+  const cands = [
+    { text: pt(py, px), why: `Les coordonnées sont permutées : la valeur trouvée en isolant <span class="${M}">x</span> est l'abscisse du point d'intersection, et l'image correspondante est son ordonnée.` },
+    { text: pt(-px, py), why: `Erreur de signe en isolant <span class="${M}">x</span> lors de la comparaison des deux équations.` },
+    { text: pt(0, Rval(b1)), why: `C'est la valeur initiale de <span class="${M}">d<sub>1</sub></span>, donc son point de rencontre avec l'axe des <span class="${M}">y</span> — pas l'intersection des deux droites.` },
+    { text: pt(px, Rval(Radd(Rmul(m1, Rk(px)), b2))), why: `Tu as remplacé <span class="${M}">x</span> dans une équation en utilisant la valeur initiale de l'autre droite. Il faut substituer dans une des deux équations complètes, puis valider dans la seconde.` },
+  ];
+  return mcq('Moyen',
+    `Soit deux droites sécantes ${mth('d<sub>1</sub> : ' + fonc(m1, b1))} et ${mth('d<sub>2</sub> : ' + fonc(m2, b2))}.<br>Détermine les coordonnées de leur point d'intersection.`,
+    correct,
+    `Par comparaison : <span class="${M}">${xTerm(m1)}${pm(b1)} = ${xTerm(m2)}${pm(b2)}</span>, ce qui donne <span class="${M}">x = ${frNum(px)}</span>. En substituant dans <span class="${M}">d<sub>1</sub></span> : <span class="${M}">y = ${frNum(py)}</span>. Le point d'intersection est <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: pt(px + i, py), why: `Cette abscisse ne vérifie pas simultanément les deux équations.` })
+  );
+}
+
+// M12 — Signe de la fonction  (cahier p. 252, n° 4 f et n° 5 e)
+function m12_signeFonction(){
+  const m = R(choice([1, 2, 3, 4, 5, -1, -2, -3, -4, -5]));
+  const x0 = rinz(-8, 8);
+  const b = Rneg(Rmul(m, Rk(x0)));
+  const pos = Rval(m) > 0;
+  const I = v => `<span class="${M}">${v}</span>`;
+  const correct = pos
+    ? `positive sur ${I('[' + frNum(x0) + ', +&infin;[')} et négative sur ${I(']&minus;&infin;, ' + frNum(x0) + ']')}`
+    : `positive sur ${I(']&minus;&infin;, ' + frNum(x0) + ']')} et négative sur ${I('[' + frNum(x0) + ', +&infin;[')}`;
+  const inverse = pos
+    ? `positive sur ${I(']&minus;&infin;, ' + frNum(x0) + ']')} et négative sur ${I('[' + frNum(x0) + ', +&infin;[')}`
+    : `positive sur ${I('[' + frNum(x0) + ', +&infin;[')} et négative sur ${I(']&minus;&infin;, ' + frNum(x0) + ']')}`;
+  const cands = [
+    { text: inverse, why: `Les deux intervalles sont inversés. La pente vaut <span class="${M}">${rs(m)}</span> : la fonction est ${pos ? 'croissante, donc négative avant son zéro et positive après' : 'décroissante, donc positive avant son zéro et négative après'}.` },
+    { text: pos
+        ? `positive sur ${I('[' + frNum(-x0) + ', +&infin;[')} et négative sur ${I(']&minus;&infin;, ' + frNum(-x0) + ']')}`
+        : `positive sur ${I(']&minus;&infin;, ' + frNum(-x0) + ']')} et négative sur ${I('[' + frNum(-x0) + ', +&infin;[')}`,
+      why: `Le zéro est mal calculé : en posant <span class="${M}">y = 0</span>, on obtient <span class="${M}">x<sub>0</sub> = &minus;b / m = ${frNum(x0)}</span>.` },
+    { text: `positive sur ${I('&#8477;')} tout entier`, why: `Une fonction du premier degré de pente non nulle change de signe à son zéro : elle ne peut pas être positive partout.` },
+    { text: `positive sur ${I('[0, +&infin;[')} et négative sur ${I(']&minus;&infin;, 0]')}`, why: `Le changement de signe se produit au <em>zéro de la fonction</em> (<span class="${M}">x<sub>0</sub> = ${frNum(x0)}</span>), pas à l'origine.` },
+  ];
+  return mcq('Moyen',
+    `Soit la droite d'équation ${mth(fonc(m, b))}.<br>Détermine le signe de la fonction.`,
+    correct,
+    `Le zéro de la fonction est <span class="${M}">x<sub>0</sub> = &minus;b / m = ${frNum(x0)}</span>. Comme la pente <span class="${M}">${rs(m)}</span> est ${pos ? 'positive' : 'négative'}, la fonction est ${correct}.`,
+    cands, null);
+}
+
+// M13 — Association : 4 droites tracées <-> une équation  (cahier p. 254 et p. 263)
+function m13_association(){
+  const pentes = shuffle([-3, -2, -1, 1, 2, 3]).slice(0, 4);
+  const ords = shuffle([-4, -3, -2, 2, 3, 4]).slice(0, 4);
+  const labels = ['A', 'B', 'C', 'D'];
+  const graphs = labels.map((L, i) => ({
+    xMin: -5, xMax: 5, yMin: -8, yMax: 8,
+    lines: [{ m: pentes[i], b: ords[i] }],
+    label: L, W: 260, H: 220,
+  }));
+  const k = ri(0, 3);
+  const m = R(pentes[k]), b = R(ords[k]);
+
+  // l'équation cible est présentée sous une forme au hasard, pour forcer une conversion
+  const forme = choice(['fonctionnelle', 'generale', 'symetrique']);
+  let eq, nomForme;
+  if(forme === 'fonctionnelle'){ eq = fonc(m, b); nomForme = 'fonctionnelle'; }
+  else if(forme === 'generale'){
+    let A = m.n, B = -1, C = b.n;
+    const s = A < 0 ? -1 : 1; A *= s; B *= s; C *= s;
+    const g = gcd(gcd(A, B), C);
+    eq = genForm(A / g, B / g, C / g); nomForme = 'générale';
+  } else {
+    const x0 = R(-b.n, m.n);
+    eq = symForm(x0, b); nomForme = 'symétrique';
+  }
+
+  const cands = labels.filter(L => L !== labels[k]).map(L => {
+    const j = labels.indexOf(L);
+    return { text: `Droite ${L}`, why: `La droite ${L} a une pente de <span class="${M}">${frNum(pentes[j])}</span> et une valeur initiale de <span class="${M}">${frNum(ords[j])}</span> — ce qui ne correspond pas à l'équation donnée (pente <span class="${M}">${rs(m)}</span>, valeur initiale <span class="${M}">${rs(b)}</span>).` };
+  });
+  return mcq('Moyen',
+    `Quatre droites sont tracées ci-dessous. Laquelle correspond à l'équation ${mth(eq)}, donnée sous la forme ${nomForme} ?`,
+    `Droite ${labels[k]}`,
+    `Sous la forme fonctionnelle, cette équation s'écrit <span class="${M}">${fonc(m, b)}</span> : pente <span class="${M}">${rs(m)}</span> et valeur initiale <span class="${M}">${rs(b)}</span>. Seule la droite ${labels[k]} coupe l'axe des <span class="${M}">y</span> à <span class="${M}">${frNum(ords[k])}</span> avec cette inclinaison.`,
+    cands, null, { graphs });
+}
+
+// ==== gens-ch7-b.js ====
+// ============================================================
+// gens-ch7-b.js — bassins AVANCÉ et EXPERT
+// Chapitre 7 — Géométrie analytique (SN4)
+// Calqués sur les « Mises en pratique », les « Tâches complexes » et le
+// « Méli-Mélo » du cahier Couture / Damphousse (2025), pages 268 à 280.
+// ============================================================
+
+// --- forme générale à coefficients entiers, à partir de m et b rationnels ---
+function genFromMB(m, b){
+  let A = m.n * b.d, B = -m.d * b.d, C = m.d * b.n;
+  const g = gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(C));
+  A /= g; B /= g; C /= g;
+  if(B > 0){ A = -A; B = -B; C = -C; }   // convention : coefficient de y négatif -> A porte le signe de m
+  return genForm(A, B, C);
+}
+
+// --- classification exacte d'un triangle (distances au carré, entiers) ---
+function classeTriangle(A, B, C){
+  const ab = dist2(A.x, A.y, B.x, B.y);
+  const bc = dist2(B.x, B.y, C.x, C.y);
+  const ca = dist2(C.x, C.y, A.x, A.y);
+  if(ab === 0 || bc === 0 || ca === 0) return null;
+  if((B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x) === 0) return null;  // aplati
+  const s = [ab, bc, ca].sort((x, y) => x - y);
+  const iso = (ab === bc) || (bc === ca) || (ca === ab);
+  const rect = (s[0] + s[1] === s[2]);
+  if(rect && iso) return 'rectangle et isocèle';
+  if(rect) return 'rectangle, mais non isocèle';
+  if(iso) return 'isocèle, mais non rectangle';
+  return 'ni isocèle ni rectangle (scalène)';
+}
+const CLASSES_TRIANGLE = [
+  'isocèle, mais non rectangle',
+  'rectangle, mais non isocèle',
+  'rectangle et isocèle',
+  'ni isocèle ni rectangle (scalène)',
+];
+
+// --- classification exacte d'un parallélogramme construit sur u et v ---
+function classeQuad(u, v){
+  const nu = u.x * u.x + u.y * u.y, nv = v.x * v.x + v.y * v.y;
+  const dot = u.x * v.x + u.y * v.y;
+  const perp = (dot === 0), egal = (nu === nv);
+  if(perp && egal) return 'un carré';
+  if(egal) return 'un losange, mais pas un carré';
+  if(perp) return 'un rectangle, mais pas un carré';
+  return 'un parallélogramme, sans être ni un losange ni un rectangle';
+}
+const CLASSES_QUAD = [
+  'un carré',
+  'un losange, mais pas un carré',
+  'un rectangle, mais pas un carré',
+  'un parallélogramme, sans être ni un losange ni un rectangle',
+];
+
+// ============================================================
+// AVANCÉ — 13 générateurs
+// ============================================================
+
+// A1 — Droite parallèle à une droite donnée, passant par un point  (cahier p. 268, n° 4 et 5)
+function a1_paralleleParPoint(){
+  const m = pentePropre();
+  const t = ri(-4, 4);
+  const px = m.d * t, py = ri(-9, 9);
+  const b1 = Rsub(Rk(py), Rmul(m, Rk(px)));
+  let b2 = R(rinz(-9, 9));
+  let g = 0;
+  while(Req(b2, b1) && g++ < 30) b2 = R(rinz(-9, 9));
+  if(Req(b2, b1)) b2 = Radd(b1, Rk(3));
+
+  const enGenerale = choice([true, false]);
+  const eq2 = enGenerale ? genFromMB(m, b2) : fonc(m, b2);
+  const mPerp = Rneg(Rinv(m));
+  const correct = fonc(m, b1);
+  const cands = [
+    { text: fonc(mPerp, Rsub(Rk(py), Rmul(mPerp, Rk(px)))), why: `Tu as utilisé la pente <em>perpendiculaire</em>. Deux droites parallèles ont la <em>même</em> pente : <span class="${M}">${rs(m)}</span>.` },
+    { text: fonc(m, Radd(Rmul(m, Rk(px)), Rk(py))), why: `Erreur de signe en isolant <span class="${M}">b</span> : de <span class="${M}">${frNum(py)} = (${rs(m)})(${frNum(px)}) + b</span>, on tire <span class="${M}">b = y &minus; mx</span>, pas <span class="${M}">y + mx</span>.` },
+    { text: fonc(Rneg(m), b1), why: `Le signe de la pente a été inversé. La pente de la droite donnée est <span class="${M}">${rs(m)}</span>, et une parallèle conserve exactement cette pente.` },
+    { text: fonc(m, b2), why: `C'est l'équation de la droite de départ (ou d'une droite qui lui est confondue) : elle ne passe pas par le point ${mth(pt(px, py))}.` },
+  ];
+  return mcq('Avancé',
+    `Une droite passe par le point ${mth(pt(px, py))} et est parallèle à une seconde droite dont l'équation est ${mth(eq2)}.<br>Quelle est l'équation de la première droite ?`,
+    correct,
+    `Deux parallèles ont la même pente, donc <span class="${M}">m = ${rs(m)}</span>. On substitue le point : <span class="${M}">${frNum(py)} = (${rs(m)})(${frNum(px)}) + b</span>, d'où <span class="${M}">b = ${rs(b1)}</span>. L'équation cherchée est <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(m, Radd(b1, Rk(i))), why: `Cette valeur initiale ne place pas la droite sur le point ${mth(pt(px, py))}.` })
+  );
+}
+
+// A2 — Droite perpendiculaire à une droite donnée, passant par un point  (cahier p. 268, n° 3 et 6)
+function a2_perpendiculaireParPoint(){
+  const m2 = pentePropre();                 // pente de la droite donnée
+  const m1 = Rneg(Rinv(m2));                // pente cherchée
+  const t = ri(-4, 4);
+  const px = m1.d * t, py = ri(-9, 9);
+  const b1 = Rsub(Rk(py), Rmul(m1, Rk(px)));
+  const b2 = R(rinz(-9, 9));
+  const enGenerale = choice([true, true, false]);
+  const eq2 = enGenerale ? genFromMB(m2, b2) : fonc(m2, b2);
+
+  const correct = fonc(m1, b1);
+  const cands = [
+    { text: fonc(m2, Rsub(Rk(py), Rmul(m2, Rk(px)))), why: `Tu as gardé la <em>même</em> pente : c'est la condition du parallélisme. Pour être perpendiculaire, la pente doit être l'<strong>inverse opposé</strong> : <span class="${M}">&minus;1 / (${rs(m2)}) = ${rs(m1)}</span>.` },
+    { text: fonc(Rinv(m2), Rsub(Rk(py), Rmul(Rinv(m2), Rk(px)))), why: `Tu as inversé la pente sans changer son signe. La condition est que le <em>produit</em> des pentes vaille <span class="${M}">&minus;1</span>.` },
+    { text: fonc(Rneg(m2), Rsub(Rk(py), Rmul(Rneg(m2), Rk(px)))), why: `Tu as changé le signe sans inverser la pente. Il faut faire les deux : <span class="${M}">m<sub>1</sub> = &minus;1 / m<sub>2</sub></span>.` },
+    { text: fonc(m1, Radd(Rmul(m1, Rk(px)), Rk(py))), why: `La pente est bonne, mais il y a une erreur de signe en isolant <span class="${M}">b</span> : <span class="${M}">b = y &minus; mx</span>.` },
+  ];
+  return mcq('Avancé',
+    `Une droite passe par le point ${mth(pt(px, py))} et est perpendiculaire à une seconde droite dont l'équation est ${mth(eq2)}.<br>Quelle est l'équation de la première droite ?`,
+    correct,
+    `La pente de la droite donnée est <span class="${M}">${rs(m2)}</span>. La pente perpendiculaire est son inverse opposé : <span class="${M}">${rs(m1)}</span> (leur produit vaut <span class="${M}">&minus;1</span>). En substituant ${mth(pt(px, py))} : <span class="${M}">b = ${rs(b1)}</span>, donc <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(m1, Radd(b1, Rk(i))), why: `Cette valeur initiale ne place pas la droite sur le point ${mth(pt(px, py))}.` })
+  );
+}
+
+// A3 — Point d'intersection : forme générale + forme symétrique  (cahier p. 271, 2e exemple)
+function a3_interGenSym(){
+  const a = rinz2(-12, 12), b = rinz2(-12, 12);
+  const m1 = R(-b, a);
+  const g = gcd(b, a);
+  const t = choice([1, 2, -1, -2, 3]);
+  const px = (a / g) * t;
+  const py = b - (b / g) * t;
+  if(py === 0 || px === a) return a3_interGenSym();   // evite que l'intersection tombe sur un zero de d1
+  let m2 = pentePropre();
+  let guard = 0;
+  while(Req(m2, m1) && guard++ < 40) m2 = pentePropre();
+  if(Req(m2, m1)) m2 = Radd(m1, Rk(3));
+  const b2 = Rsub(Rk(py), Rmul(m2, Rk(px)));
+  const eq2 = genFromMB(m2, b2);
+
+  const correct = pt(px, py);
+  const cands = [
+    { text: pt(py, px), why: `Les coordonnées sont permutées. La valeur obtenue en isolant <span class="${M}">x</span> est l'abscisse ; son image est l'ordonnée.` },
+    { text: pt(a, 0), why: `C'est le point où la droite sous forme symétrique coupe l'axe des <span class="${M}">x</span> (son abscisse à l'origine <span class="${M}">a = ${frNum(a)}</span>), pas l'intersection des deux droites.` },
+    { text: pt(0, b), why: `C'est l'ordonnée à l'origine de la droite sous forme symétrique, donc son point de rencontre avec l'axe des <span class="${M}">y</span> — pas l'intersection des deux droites.` },
+    { text: pt(-px, py), why: `Erreur de signe en isolant <span class="${M}">x</span> après avoir converti la forme symétrique en forme fonctionnelle.` },
+  ];
+  return mcq('Avancé',
+    `Soit deux droites sécantes ${mth('d<sub>1</sub> : ' + symForm(Rk(a), Rk(b)))} et ${mth('d<sub>2</sub> : ' + eq2)}.<br>Détermine les coordonnées de leur point d'intersection.`,
+    correct,
+    `On ramène les deux équations à la forme fonctionnelle : <span class="${M}">d<sub>1</sub> : ${fonc(m1, Rk(b))}</span> et <span class="${M}">d<sub>2</sub> : ${fonc(m2, b2)}</span>. Par comparaison, <span class="${M}">x = ${frNum(px)}</span>, puis <span class="${M}">y = ${frNum(py)}</span>. Le point d'intersection est <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: pt(px + i, py), why: `Cette abscisse ne vérifie pas les deux équations simultanément.` })
+  );
+}
+
+// A4 — Point d'intersection de deux droites définies chacune par deux points  (cahier p. 272, 3e et 4e exemples)
+function a4_interDeuxPaires(){
+  const px = ri(-6, 6), py = ri(-8, 8);
+  const m1 = pentePropre();
+  let m2 = pentePropre();
+  let g = 0;
+  while(Req(m2, m1) && g++ < 40) m2 = pentePropre();
+  if(Req(m2, m1)) m2 = Radd(m1, Rk(3));
+  const A = { x: px - m1.d, y: py - m1.n }, B = { x: px + m1.d, y: py + m1.n };
+  const C = { x: px - m2.d, y: py - m2.n }, D = { x: px + 2 * m2.d, y: py + 2 * m2.n };
+
+  const correct = pt(px, py);
+  const cands = [
+    { text: pt(py, px), why: `Les coordonnées sont permutées.` },
+    { text: pt((A.x + B.x) / 2, (C.y + D.y) / 2), why: `Tu as mélangé les coordonnées des deux droites. Il faut écrire l'équation de chaque droite, puis comparer les deux équations.` },
+    { text: pt(Math.round((A.x + C.x) / 2), Math.round((A.y + C.y) / 2)), why: `C'est approximativement le milieu de ${mth(seg('A', 'C'))}. Le point d'intersection ne se trouve pas en moyennant des points : il faut résoudre le système formé par les deux équations.` },
+    { text: pt(-px, py), why: `Erreur de signe en isolant <span class="${M}">x</span> lors de la comparaison des deux équations.` },
+  ];
+  return mcq('Avancé',
+    `La droite ${mth('AB')} passe par les points ${mth('A ' + pt(A.x, A.y))} et ${mth('B ' + pt(B.x, B.y))}.<br>La droite ${mth('CD')} passe par les points ${mth('C ' + pt(C.x, C.y))} et ${mth('D ' + pt(D.x, D.y))}.<br>Détermine les coordonnées du point d'intersection de ces deux droites.`,
+    correct,
+    `Pente de <span class="${M}">AB</span> : <span class="${M}">${rs(m1)}</span> ; pente de <span class="${M}">CD</span> : <span class="${M}">${rs(m2)}</span>. Les deux équations sont <span class="${M}">${fonc(m1, Rsub(Rk(A.y), Rmul(m1, Rk(A.x))))}</span> et <span class="${M}">${fonc(m2, Rsub(Rk(C.y), Rmul(m2, Rk(C.x))))}</span>. Par comparaison, le point d'intersection est <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: pt(px + i, py), why: `Cette abscisse ne vérifie pas les deux équations simultanément.` })
+  );
+}
+
+// A5 — Nature d'un triangle à partir de trois sommets  (cahier p. 270, n° 2 et n° 5)
+function a5_natureTriangle(){
+  const tx = ri(-6, 6), ty = ri(-6, 6);
+  const kind = choice(['iso', 'rect', 'rectiso', 'scal']);
+  let A, B, C, guard = 0, cl = null;
+  do {
+    if(kind === 'iso'){
+      const w = choice([3, 4, 5, 6]);
+      let h = choice([2, 3, 4, 5, 7, 8]);
+      while(h === w) h = choice([2, 3, 4, 5, 7, 8]);
+      A = { x: tx - w, y: ty }; C = { x: tx + w, y: ty }; B = { x: tx, y: ty - h };
+    } else if(kind === 'rectiso'){
+      const k = choice([1, 2, 3]);
+      A = { x: tx, y: ty }; B = { x: tx + 3 * k, y: ty + 4 * k }; C = { x: tx - 4 * k, y: ty + 3 * k };
+    } else if(kind === 'rect'){
+      const k = choice([1, 2, 3]);
+      let j = choice([1, 2, 3, 4]);
+      while(j === k) j = choice([1, 2, 3, 4]);
+      A = { x: tx, y: ty }; B = { x: tx + 3 * k, y: ty + 4 * k }; C = { x: tx - 4 * j, y: ty + 3 * j };
+    } else {
+      A = { x: ri(-8, 8), y: ri(-8, 8) };
+      B = { x: ri(-8, 8), y: ri(-8, 8) };
+      C = { x: ri(-8, 8), y: ri(-8, 8) };
+    }
+    cl = classeTriangle(A, B, C);
+  } while(cl === null && guard++ < 200);
+  if(cl === null){ A = { x: 0, y: 0 }; B = { x: 4, y: 0 }; C = { x: 0, y: 3 }; cl = classeTriangle(A, B, C); }
+
+  const d2ab = dist2(A.x, A.y, B.x, B.y), d2bc = dist2(B.x, B.y, C.x, C.y), d2ca = dist2(C.x, C.y, A.x, A.y);
+  const pourquoiFaux = {
+    'isocèle, mais non rectangle': `Il faudrait exactement deux côtés isométriques et aucun angle droit.`,
+    'rectangle, mais non isocèle': `Il faudrait que la relation de Pythagore soit vérifiée sans qu'aucun couple de côtés soit isométrique.`,
+    'rectangle et isocèle': `Il faudrait à la fois la relation de Pythagore <em>et</em> deux côtés isométriques.`,
+    'ni isocèle ni rectangle (scalène)': `Il faudrait trois côtés de mesures différentes <em>et</em> aucun angle droit.`,
+  };
+  const cands = CLASSES_TRIANGLE.filter(x => x !== cl).map(x => ({
+    text: x,
+    why: `${pourquoiFaux[x]} Or ici <span class="${M}">${mSeg('A','B')}&sup2; = ${frNum(d2ab)}</span>, <span class="${M}">${mSeg('B','C')}&sup2; = ${frNum(d2bc)}</span> et <span class="${M}">${mSeg('C','A')}&sup2; = ${frNum(d2ca)}</span>.`,
+  }));
+  return mcq('Avancé',
+    `Soit le triangle ${mth('ABC')} dont les sommets sont ${mth('A ' + pt(A.x, A.y))}, ${mth('B ' + pt(B.x, B.y))} et ${mth('C ' + pt(C.x, C.y))}.<br>Ce triangle est :`,
+    cl,
+    `En comparant les carrés des distances : <span class="${M}">${mSeg('A','B')}&sup2; = ${frNum(d2ab)}</span>, <span class="${M}">${mSeg('B','C')}&sup2; = ${frNum(d2bc)}</span>, <span class="${M}">${mSeg('C','A')}&sup2; = ${frNum(d2ca)}</span>. ${
+      cl.indexOf('rectangle') === 0 || cl.indexOf('rectangle') > 0
+        ? `La somme des deux plus petits carrés égale le plus grand, donc le triangle est rectangle. `
+        : `Aucune somme de deux carrés n'égale le troisième, donc le triangle n'est pas rectangle. `
+    }${
+      (d2ab === d2bc || d2bc === d2ca || d2ca === d2ab)
+        ? `Deux côtés ont la même mesure, donc le triangle est isocèle.`
+        : `Les trois mesures sont différentes, donc le triangle n'est pas isocèle.`
+    }`,
+    cands, null);
+}
+
+// A6 — Périmètre d'un triangle dans le plan cartésien  (cahier p. 270, n° 3)
+function a6_perimetreTriangle(){
+  let A, B, C, guard = 0;
+  do {
+    A = { x: ri(-8, 8), y: ri(-8, 8) };
+    B = { x: ri(-8, 8), y: ri(-8, 8) };
+    C = { x: ri(-8, 8), y: ri(-8, 8) };
+    guard++;
+  } while(guard < 200 && (classeTriangle(A, B, C) === null
+        || Math.min(dist2(A.x,A.y,B.x,B.y), dist2(B.x,B.y,C.x,C.y), dist2(C.x,C.y,A.x,A.y)) < 4));
+  if(classeTriangle(A, B, C) === null){ A = {x:1,y:3}; B = {x:-1,y:1}; C = {x:2,y:-1}; }
+
+  const ab = Math.sqrt(dist2(A.x,A.y,B.x,B.y));
+  const bc = Math.sqrt(dist2(B.x,B.y,C.x,C.y));
+  const ca = Math.sqrt(dist2(C.x,C.y,A.x,A.y));
+  const per = ab + bc + ca;
+  const manhattan = Math.abs(B.x-A.x)+Math.abs(B.y-A.y)+Math.abs(C.x-B.x)+Math.abs(C.y-B.y)+Math.abs(A.x-C.x)+Math.abs(A.y-C.y);
+  const carres = dist2(A.x,A.y,B.x,B.y) + dist2(B.x,B.y,C.x,C.y) + dist2(C.x,C.y,A.x,A.y);
+
+  const correct = `${r2(per)} unités`;
+  const cands = [
+    { text: `${frNum(manhattan)} unités`, why: `Tu as additionné les accroissements horizontaux et verticaux. Chaque côté exige la formule de la distance : <span class="${M}">&radic;(&Delta;x&sup2; + &Delta;y&sup2;)</span>.` },
+    { text: `${frNum(carres)} unités`, why: `C'est la somme des <em>carrés</em> des longueurs. Il faut extraire la racine carrée de chaque côté avant d'additionner.` },
+    { text: `${r2(ab + bc)} unités`, why: `Un des trois côtés manque : le périmètre est la somme des <em>trois</em> mesures.` },
+    { text: `${r2(per / 2)} unités`, why: `Le périmètre est la somme complète des trois côtés, sans division.` },
+  ];
+  return mcq('Avancé',
+    `Soit le triangle ${mth('ABC')} dont les sommets sont ${mth('A ' + pt(A.x, A.y))}, ${mth('B ' + pt(B.x, B.y))} et ${mth('C ' + pt(C.x, C.y))}.<br>Détermine le périmètre du triangle, au centième d'unité près.`,
+    correct,
+    `<span class="${M}">${mSeg('A','B')} = &radic;${frNum(dist2(A.x,A.y,B.x,B.y))} &asymp; ${r2(ab)}</span>, <span class="${M}">${mSeg('B','C')} = &radic;${frNum(dist2(B.x,B.y,C.x,C.y))} &asymp; ${r2(bc)}</span>, <span class="${M}">${mSeg('C','A')} = &radic;${frNum(dist2(C.x,C.y,A.x,A.y))} &asymp; ${r2(ca)}</span>. La somme des trois donne <span class="${M}">${r2(per)}</span> unités.`,
+    cands,
+    i => ({ text: `${r2(per + i)} unités`, why: `Cette valeur ne correspond pas à la somme des trois distances calculées.` })
+  );
+}
+
+// A7 — Nature d'un quadrilatère à partir de quatre sommets  (cahier p. 270, n° 6 et p. 277, n° 3)
+function a7_natureQuad(){
+  const kind = choice(['carre', 'losange', 'rectangle', 'para']);
+  const a = choice([2, 3, 4]), b = choice([2, 3, 4, 5]);
+  let u, v;
+  if(kind === 'carre'){ u = { x: a, y: b }; v = { x: -b, y: a }; }
+  else if(kind === 'losange'){
+    let a2 = a, b2 = b;
+    while(a2 === b2) b2 = choice([2, 3, 4, 5, 6]);
+    u = { x: a2, y: b2 }; v = { x: b2, y: a2 };
+  } else if(kind === 'rectangle'){
+    const k = choice([2, 3]);
+    u = { x: a, y: b }; v = { x: -b * k, y: a * k };
+  } else {
+    u = { x: a + 2, y: b }; v = { x: b, y: a + 4 };
+    if(u.x * v.x + u.y * v.y === 0) v = { x: b + 1, y: a + 4 };
+    if(u.x*u.x + u.y*u.y === v.x*v.x + v.y*v.y) v = { x: b + 2, y: a + 5 };
+  }
+  const P = { x: ri(-6, 4), y: ri(-6, 4) };
+  const A = P;
+  const B = { x: P.x + u.x, y: P.y + u.y };
+  const C = { x: P.x + u.x + v.x, y: P.y + u.y + v.y };
+  const D = { x: P.x + v.x, y: P.y + v.y };
+  const cl = classeQuad(u, v);
+
+  const nu = u.x*u.x + u.y*u.y, nv = v.x*v.x + v.y*v.y, dot = u.x*v.x + u.y*v.y;
+  const cands = CLASSES_QUAD.filter(x => x !== cl).map(x => ({
+    text: x,
+    why: `Les deux critères à vérifier sont l'isométrie des côtés adjacents et la perpendicularité. Ici <span class="${M}">${mSeg('A','B')}&sup2; = ${frNum(nu)}</span> et <span class="${M}">${mSeg('B','C')}&sup2; = ${frNum(nv)}</span> (${nu === nv ? 'égaux' : 'différents'}), et le produit des pentes des côtés adjacents ${dot === 0 ? 'vaut' : 'ne vaut pas'} <span class="${M}">&minus;1</span>.`,
+  }));
+  return mcq('Avancé',
+    `Soit le quadrilatère ${mth('ABCD')} dont les sommets sont ${mth('A ' + pt(A.x, A.y))}, ${mth('B ' + pt(B.x, B.y))}, ${mth('C ' + pt(C.x, C.y))} et ${mth('D ' + pt(D.x, D.y))}.<br>Ce quadrilatère est :`,
+    cl,
+    `<span class="${M}">${mSeg('A','B')}&sup2; = ${frNum(nu)}</span> et <span class="${M}">${mSeg('B','C')}&sup2; = ${frNum(nv)}</span> : les côtés adjacents ${nu === nv ? 'sont isométriques' : 'ne sont pas isométriques'}. Le produit des pentes de <span class="${M}">AB</span> et <span class="${M}">BC</span> ${dot === 0 ? `vaut <span class="${M}">&minus;1</span>, donc les côtés sont perpendiculaires` : `ne vaut pas <span class="${M}">&minus;1</span>, donc les côtés ne sont pas perpendiculaires`}. Le quadrilatère est donc ${cl}.`,
+    cands, null);
+}
+
+// A8 — Valeur de k telle que la distance vaut une mesure donnée (deux solutions)  (cahier p. 278, n° 8)
+function a8_kDistance(){
+  const trip = choice([[6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [9, 12, 15], [12, 9, 15], [16, 12, 20]]);
+  const dx = trip[0] * choice([1, -1]);
+  const s = trip[1], d = trip[2];
+  const x1 = ri(-6, 8), y1 = ri(-6, 8);
+  const x2 = x1 + dx;
+  const k1 = y1 - s, k2 = y1 + s;
+  const correct = `k = ${frNum(k1)} ou k = ${frNum(k2)}`;
+  const cands = [
+    { text: `k = ${frNum(k2)} seulement`, why: `L'équation <span class="${M}">(${sub('k', y1)})&sup2; = ${frNum(s * s)}</span> a <strong>deux</strong> solutions : <span class="${M}">${sub('k', y1)} = ${frNum(s)}</span> ou <span class="${M}">${sub('k', y1)} = &minus;${frNum(s)}</span>. Il y a donc deux positions possibles pour le point B.` },
+    { text: `k = ${frNum(y1 - d)} ou k = ${frNum(y1 + d)}`, why: `Tu as utilisé la distance totale comme accroissement vertical. Il faut d'abord retirer le carré de l'accroissement horizontal : <span class="${M}">(${sub('k', y1)})&sup2; = ${frNum(d)}&sup2; &minus; ${frNum(Math.abs(dx))}&sup2; = ${frNum(s * s)}</span>.` },
+    { text: `k = ${frNum(y1 - Math.abs(dx))} ou k = ${frNum(y1 + Math.abs(dx))}`, why: `Tu as utilisé l'accroissement horizontal au lieu de l'accroissement vertical cherché.` },
+    { text: `k = ${frNum(y1)}`, why: `Cette valeur donnerait une distance de <span class="${M}">${frNum(Math.abs(dx))}</span> unités seulement (les deux points seraient alignés horizontalement).` },
+  ];
+  return mcq('Avancé',
+    `La distance entre ${mth('A ' + pt(x1, y1))} et ${mth('B (' + frNum(x2) + ', k)')} est de ${mth(frNum(d))} unités.<br>Détermine la ou les valeurs possibles de ${mth('k')}.`,
+    correct,
+    `<span class="${M}">(${sub(frNum(x2), x1)})&sup2; + (${sub('k', y1)})&sup2; = ${frNum(d)}&sup2;</span>, soit <span class="${M}">${frNum(dx * dx)} + (${sub('k', y1)})&sup2; = ${frNum(d * d)}</span>, donc <span class="${M}">(${sub('k', y1)})&sup2; = ${frNum(s * s)}</span>. Une équation du second degré de ce type a deux solutions : <span class="${M}">k = ${frNum(k1)}</span> ou <span class="${M}">k = ${frNum(k2)}</span>.`,
+    cands,
+    i => ({ text: `k = ${frNum(k1 - i)} ou k = ${frNum(k2 + i)}`, why: `Ces valeurs ne donnent pas une distance de ${mth(frNum(d))} unités.` })
+  );
+}
+
+// A9 — Valeur de k pour que deux droites soient parallèles  (cahier p. 278, n° 6)
+function a9_kParalleles(){
+  const m = pentePropre();                   // pente commune imposée
+  const u = choice([1, 2, 3, -1, -2, -3]);
+  const c = m.n * u;                          // ordonnée à l'origine de d1
+  const k = -u * m.d;                         // abscisse à l'origine cherchée
+  if(Math.abs(k) < 2 || Math.abs(c) < 2) return a9_kParalleles();
+  const b2 = R(rinz(-9, 9));
+  const eq2 = genFromMB(m, b2);
+  const correct = rs(Rk(k));
+  const cands = [
+    { text: rs(Rk(-k)), why: `Erreur de signe : sous la forme symétrique, la pente vaut <span class="${M}">&minus;b / a</span>. En posant <span class="${M}">${frNum(-c)} / k = ${rs(m)}</span>, on obtient <span class="${M}">k = ${frNum(k)}</span>.` },
+    { text: rs(Rdiv(Rneg(m), Rk(c))), why: `Le rapport est inversé : il faut isoler <span class="${M}">k</span> au dénominateur, ce qui donne <span class="${M}">k = &minus;b / m</span>.` },
+    { text: rs(Rmul(m, Rk(c))), why: `Tu as multiplié au lieu de diviser. De <span class="${M}">&minus;b / k = m</span>, on tire <span class="${M}">k = &minus;b / m</span>.` },
+    { text: rs(Rk(c)), why: `C'est l'ordonnée à l'origine de <span class="${M}">d<sub>1</sub></span>, déjà connue. La question porte sur son abscisse à l'origine.` },
+  ];
+  return mcq('Avancé',
+    `Détermine la valeur de ${mth('k')} qui fait en sorte que les deux droites suivantes soient parallèles :<br>${mth('d<sub>1</sub> : ' + symFormLit('k', frNum(c)))} et ${mth('d<sub>2</sub> : ' + eq2)}.`,
+    correct,
+    `La pente de <span class="${M}">d<sub>2</sub></span> vaut <span class="${M}">${rs(m)}</span>. Sous la forme symétrique, la pente de <span class="${M}">d<sub>1</sub></span> vaut <span class="${M}">&minus;b / a = ${frNum(-c)} / k</span>. Pour que les droites soient parallèles, on pose <span class="${M}">${frNum(-c)} / k = ${rs(m)}</span>, d'où <span class="${M}">k = ${frNum(k)}</span>.`,
+    cands,
+    i => ({ text: rs(Rk(k + i)), why: `Cette valeur de <span class="${M}">k</span> ne rend pas les deux pentes égales.` })
+  );
+}
+
+// A10 — Parallèle à d1, même abscisse à l'origine que d2  (cahier p. 278, n° 4 a)
+function a10_memeAbscisse(){
+  const m1 = pentePropre();
+  const b1 = R(rinz(-9, 9));
+  const t = rinz(-6, 6) * m1.d;             // abscisse à l'origine de d2, multiple du dénominateur
+  const m2 = pentePropre();
+  const A = m2.n, B = -m2.d, C = -A * t;    // d2 : Ax + By + C = 0 avec x0 = -C/A = t
+  const g2 = gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(C) || 1);
+  const eq2 = genForm(A / g2, B / g2, C / g2);
+  const y0d2 = R(-C / g2, B / g2);
+  const b = Rneg(Rmul(m1, Rk(t)));
+  const correct = fonc(m1, b);
+  const cands = [
+    { text: fonc(m1, y0d2), why: `Tu as utilisé l'<em>ordonnée</em> à l'origine de <span class="${M}">d<sub>2</sub></span> comme valeur initiale. La question demande la même <em>abscisse</em> à l'origine : la droite doit passer par le point ${mth(pt(t, 0))}.` },
+    { text: fonc(m1, Rmul(m1, Rk(t))), why: `Erreur de signe : en substituant ${mth(pt(t, 0))} dans <span class="${M}">y = mx + b</span>, on obtient <span class="${M}">b = &minus;m &times; ${frNum(t)}</span>.` },
+    { text: fonc(Rneg(Rinv(m1)), Rmul(Rinv(m1), Rk(t))), why: `Tu as utilisé la pente perpendiculaire. Une parallèle à <span class="${M}">d<sub>1</sub></span> conserve la pente <span class="${M}">${rs(m1)}</span>.` },
+    { text: fonc(m2, Rneg(Rmul(m2, Rk(t)))), why: `Tu as utilisé la pente de <span class="${M}">d<sub>2</sub></span>. C'est de <span class="${M}">d<sub>1</sub></span> que la droite cherchée doit être parallèle.` },
+  ];
+  return mcq('Avancé',
+    `Quelle est l'équation de la droite parallèle à ${mth('d<sub>1</sub> : ' + fonc(m1, b1))} et qui a la même abscisse à l'origine que ${mth('d<sub>2</sub> : ' + eq2)} ?`,
+    correct,
+    `L'abscisse à l'origine de <span class="${M}">d<sub>2</sub></span> est <span class="${M}">x<sub>0</sub> = &minus;C / A = ${frNum(t)}</span> : la droite cherchée passe donc par ${mth(pt(t, 0))}. Étant parallèle à <span class="${M}">d<sub>1</sub></span>, sa pente est <span class="${M}">${rs(m1)}</span>. En substituant : <span class="${M}">b = ${rs(b)}</span>, d'où <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(m1, Radd(b, Rk(i))), why: `Cette droite ne coupe pas l'axe des <span class="${M}">x</span> en <span class="${M}">${frNum(t)}</span>.` })
+  );
+}
+
+// A11 — Perpendiculaire à d1, même ordonnée à l'origine que d2  (cahier p. 278, n° 4 b)
+function a11_memeOrdonnee(){
+  const m1 = pentePropre();
+  const A = m1.n, B = -m1.d, C = rinz(-9, 9);
+  const g1 = gcd(gcd(Math.abs(A), Math.abs(B)), Math.abs(C));
+  const eq1 = genForm(A / g1, B / g1, C / g1);
+  const mPerp = Rneg(Rinv(m1));
+  const m2 = pentePropre();
+  const s = rinz(-9, 9);                     // ordonnée à l'origine de d2
+  const x0d2 = R(-s * m2.d, m2.n);
+  const correct = fonc(mPerp, Rk(s));
+  const cands = [
+    { text: fonc(m1, Rk(s)), why: `Tu as gardé la pente de <span class="${M}">d<sub>1</sub></span> : c'est la condition du parallélisme. Pour être perpendiculaire, la pente doit être <span class="${M}">&minus;1 / (${rs(m1)}) = ${rs(mPerp)}</span>.` },
+    { text: fonc(Rinv(m1), Rk(s)), why: `La pente est inversée mais son signe n'a pas changé. Le produit des pentes de deux perpendiculaires vaut <span class="${M}">&minus;1</span>.` },
+    { text: fonc(mPerp, x0d2), why: `Tu as utilisé l'<em>abscisse</em> à l'origine de <span class="${M}">d<sub>2</sub></span>. La question demande la même <em>ordonnée</em> à l'origine, soit <span class="${M}">${frNum(s)}</span>.` },
+    { text: fonc(mPerp, Rk(-s)), why: `Erreur de signe : l'ordonnée à l'origine de <span class="${M}">d<sub>2</sub></span> est <span class="${M}">${frNum(s)}</span>, et elle se reporte telle quelle comme valeur initiale.` },
+  ];
+  return mcq('Avancé',
+    `Quelle est l'équation de la droite perpendiculaire à ${mth('d<sub>1</sub> : ' + eq1)} et qui a la même ordonnée à l'origine que ${mth('d<sub>2</sub> : ' + fonc(m2, Rk(s)))} ?`,
+    correct,
+    `La pente de <span class="${M}">d<sub>1</sub></span> est <span class="${M}">&minus;A / B = ${rs(m1)}</span> ; la pente perpendiculaire est donc <span class="${M}">${rs(mPerp)}</span>. L'ordonnée à l'origine de <span class="${M}">d<sub>2</sub></span> se lit directement : <span class="${M}">${frNum(s)}</span>. D'où <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(mPerp, Rk(s + i)), why: `Cette valeur initiale ne correspond pas à l'ordonnée à l'origine de <span class="${M}">d<sub>2</sub></span>.` })
+  );
+}
+
+// A12 — Chalets et puits, 1 unité = 10 m  (cahier p. 270, n° 7)
+function a12_chaletsPuits(){
+  const trips = shuffle([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20]]).slice(0, 3);
+  const noms = shuffle(['Maryse', 'Chantal', 'Simon']);
+  const px = ri(2, 8), py = ri(2, 8);
+  const dirs = shuffle([[1,1],[1,-1],[-1,1],[-1,-1],[1,0]]).slice(0, 3);
+  const chalets = trips.map((t, i) => {
+    const sx = dirs[i][0] >= 0 ? 1 : -1, sy = (i % 2 === 0) ? 1 : -1;
+    return { nom: noms[i], x: px + sx * t[0], y: py + sy * t[1], d: t[2] };
+  });
+  const tri = chalets.slice().sort((a, b) => a.d - b.d);
+  const plusPres = tri[0];
+  const unite = 10;
+
+  const graph = {
+    xMin: Math.min(px, ...chalets.map(c => c.x)) - 3,
+    xMax: Math.max(px, ...chalets.map(c => c.x)) + 3,
+    yMin: Math.min(py, ...chalets.map(c => c.y)) - 3,
+    yMax: Math.max(py, ...chalets.map(c => c.y)) + 3,
+    points: [{ x: px, y: py, label: 'Puits' }].concat(chalets.map(c => ({ x: c.x, y: c.y, label: c.nom }))),
+    segments: chalets.map(c => ({ x1: px, y1: py, x2: c.x, y2: c.y, dashed: true })),
+    unit: `${frNum(unite)} m`,
+  };
+  const correct = `Le chalet de ${plusPres.nom}, à ${frNum(plusPres.d * unite)} m du puits`;
+  const cands = [
+    { text: `Le chalet de ${tri[1].nom}, à ${frNum(tri[1].d * unite)} m du puits`, why: `Ce chalet est à <span class="${M}">${frNum(tri[1].d)}</span> unités du puits, soit <span class="${M}">${frNum(tri[1].d * unite)}</span> m — plus loin que celui de ${plusPres.nom} (<span class="${M}">${frNum(plusPres.d * unite)}</span> m).` },
+    { text: `Le chalet de ${tri[2].nom}, à ${frNum(tri[2].d * unite)} m du puits`, why: `Ce chalet est le plus <em>éloigné</em> du puits : <span class="${M}">${frNum(tri[2].d * unite)}</span> m.` },
+    { text: `Le chalet de ${plusPres.nom}, à ${frNum(plusPres.d)} m du puits`, why: `Le bon chalet, mais la conversion d'unités manque : la distance calculée vaut <span class="${M}">${frNum(plusPres.d)}</span> <em>unités</em>, et une unité vaut ${frNum(unite)} m, donc <span class="${M}">${frNum(plusPres.d * unite)}</span> m.` },
+    { text: `Le chalet de ${plusPres.nom}, à ${frNum(plusPres.d * unite * unite)} m du puits`, why: `La conversion a été appliquée deux fois. Une seule multiplication par ${frNum(unite)} suffit.` },
+  ];
+  return mcq('Avancé',
+    `Les chalets de ${noms[0]}, ${noms[1]} et ${noms[2]} sont représentés dans le plan cartésien ci-dessous, ainsi que le puits qui les approvisionne. Sachant qu'une unité vaut ${mth(frNum(unite) + ' m')}, quel chalet est le plus près du puits, et à quelle distance ?`,
+    correct,
+    `Distances au puits ${mth(pt(px, py))} : ` + chalets.map(c => `${c.nom} <span class="${M}">&radic;${frNum(c.d * c.d)} = ${frNum(c.d)}</span>`).join(', ') + `. Le plus près est ${plusPres.nom}, à <span class="${M}">${frNum(plusPres.d)} &times; ${frNum(unite)} = ${frNum(plusPres.d * unite)}</span> m.`,
+    cands,
+    i => ({ text: `Le chalet de ${plusPres.nom}, à ${frNum(plusPres.d * unite + i * 10)} m du puits`, why: `La distance ne correspond pas au calcul.` }),
+    { graph }
+  );
+}
+
+// A13 — Aire d'un triangle via le pied de la hauteur  (cahier p. 270, n° 4)
+function a13_aireHauteur(){
+  const k = choice([2, 3, 4]);
+  let j = choice([2, 3, 4]);
+  if((k * j) % 2 !== 0) j = j + 1;                 // aire entière
+  const s = ri(1, k - 1) || 1;
+  const Bx = ri(-8, 0), By = ri(-8, 0);
+  const B = { x: Bx, y: By };
+  const C = { x: Bx + 3 * k, y: By + 4 * k };
+  const H = { x: Bx + 3 * s, y: By + 4 * s };
+  const A = { x: H.x - 4 * j, y: H.y + 3 * j };
+  const base = 5 * k, haut = 5 * j;
+  const aire = base * haut / 2;
+
+  const correct = `${frNum(aire)} unités&sup2;`;
+  const cands = [
+    { text: `${frNum(base * haut)} unités&sup2;`, why: `Tu as oublié de diviser par 2. L'aire d'un triangle est <span class="${M}">base &times; hauteur / 2</span>.` },
+    { text: `${frNum(base + haut)} unités&sup2;`, why: `L'aire est un <em>produit</em> de la base par la hauteur, pas une somme.` },
+    { text: `${r2(Math.sqrt(dist2(A.x,A.y,B.x,B.y)) * base / 2)} unités&sup2;`, why: `Tu as utilisé ${mth(mSeg('A','B'))} comme hauteur. La hauteur relative à ${mth(seg('B','C'))} est ${mth(mSeg('A','H'))}, où ${mth('H')} est le pied de cette hauteur.` },
+    { text: `${frNum(base * base / 2)} unités&sup2;`, why: `Les deux facteurs sont identiques : la hauteur ${mth(mSeg('A','H'))} n'a pas la même mesure que la base ${mth(mSeg('B','C'))}.` },
+  ];
+  return mcq('Avancé',
+    `Soit le triangle ${mth('ABC')} dont les sommets sont ${mth('A ' + pt(A.x, A.y))}, ${mth('B ' + pt(B.x, B.y))} et ${mth('C ' + pt(C.x, C.y))}. On connaît également les coordonnées du point ${mth('H ' + pt(H.x, H.y))}, qui est le pied de la hauteur ${mth(seg('A','H'))} relative au côté ${mth(seg('B','C'))}.<br>Calcule l'aire du triangle ${mth('ABC')}.`,
+    correct,
+    `<span class="${M}">${mSeg('B','C')} = &radic;${frNum(dist2(B.x,B.y,C.x,C.y))} = ${frNum(base)}</span> et <span class="${M}">${mSeg('A','H')} = &radic;${frNum(dist2(A.x,A.y,H.x,H.y))} = ${frNum(haut)}</span>. L'aire vaut donc <span class="${M}">${frNum(base)} &times; ${frNum(haut)} / 2 = ${frNum(aire)}</span> unités&sup2;.`,
+    cands,
+    i => ({ text: `${frNum(aire + i)} unités&sup2;`, why: `Cette valeur ne correspond pas au produit de la base par la hauteur divisé par 2.` })
+  );
+}
+
+// ============================================================
+// EXPERT — 12 générateurs (tâches complexes)
+// ============================================================
+
+// E1 — Pente d'un segment dont une coordonnée doit être déduite  (cahier p. 274, n° 1)
+function e1_penteDeduite(){
+  const m1 = R(choice([-3,-2,-1,1,2,3]), choice([1,2]));
+  const S = { x: ri(1, 4) * 10, y: ri(6, 10) * 10 };
+  const t = choice([2, 3, 4]);
+  const J = { x: S.x + m1.d * t * 2, y: S.y + m1.n * t * 2 };
+  const W = { x: S.x + m1.d * t * 5, y: S.y + m1.n * t * 5 };
+
+  const m2 = R(choice([-3,-2,-1,1,2,3]), choice([1,2]));
+  const P = { x: ri(5, 9) * 10, y: ri(2, 9) * 10 };
+  const b2 = Rsub(Rk(P.y), Rmul(m2, Rk(P.x)));
+  const eqPQ = genFromMB(m2, b2);
+  if(P.x === J.x || P.y === J.y) return e1_penteDeduite();  // JP ni verticale ni horizontale
+  const mJP = R(P.y - J.y, P.x - J.x);
+
+  const correct = rs(mJP);
+  const cands = [
+    { text: rs(Rinv(mJP)), why: `Le rapport est inversé : la pente est <span class="${M}">&Delta;y / &Delta;x</span>.` },
+    { text: rs(m1), why: `C'est la pente de ${mth(seg('S','W'))}, sur laquelle se trouve ${mth('J')} — pas celle de ${mth(seg('J','P'))}.` },
+    { text: rs(m2), why: `C'est la pente de la droite qui contient ${mth('P')}, pas celle du segment ${mth(seg('J','P'))}.` },
+    { text: rs(Rneg(mJP)), why: `Erreur de signe : les coordonnées doivent être soustraites dans le même ordre au numérateur et au dénominateur.` },
+  ];
+  return mcq('Expert',
+    `Dans le plan cartésien, ${mth('S ' + pt(S.x, S.y))} et ${mth('W ' + pt(W.x, W.y))}.<br>
+     &bull; Le point ${mth('J')} appartient au segment ${mth(seg('S','W'))} et son abscisse est ${mth(frNum(J.x))}.<br>
+     &bull; Le point ${mth('P')} appartient à la droite d'équation ${mth(eqPQ)} et son ordonnée est ${mth(frNum(P.y))}.<br>
+     Détermine la pente de ${mth(seg('J','P'))}.`,
+    correct,
+    `Pente de <span class="${M}">${seg('S','W')}</span> : <span class="${M}">${rs(m1)}</span>. Avec <span class="${M}">x = ${frNum(J.x)}</span>, on obtient <span class="${M}">J ${pt(J.x, J.y)}</span>. Dans l'équation de la seconde droite, <span class="${M}">y = ${frNum(P.y)}</span> donne <span class="${M}">P ${pt(P.x, P.y)}</span>. Donc pente de <span class="${M}">${seg('J','P')} = (${frNum(P.y)} &minus; (${frNum(J.y)})) / (${frNum(P.x)} &minus; (${frNum(J.x)})) = ${rs(mJP)}</span>.`,
+    cands,
+    i => ({ text: rs(Radd(mJP, Rk(i))), why: `Cette pente ne correspond pas aux coordonnées de ${mth('J')} et ${mth('P')}.` })
+  );
+}
+
+// E2 — Deux perpendiculaires à grande échelle, T sur l'axe des x  (cahier p. 274, n° 2)
+function e2_perpGrandeEchelle(){
+  const a = choice([400, 500, 600, 800]);
+  const b = choice([200, 250, 300, 400]);
+  const v = choice([45, 55, 65, 75, 85]);        // valeur initiale de WN
+  const mSTr = R(-b, a), mWNr = R(a, b);
+  const mST = Rval(mSTr), mWN = Rval(mWNr);
+  const Px = a * b * (b - v) / (a * a + b * b);
+  const Py = mWN * Px + v;
+  const T = { x: a, y: 0 }, S = { x: 0, y: b };
+  const PT = Math.sqrt((T.x - Px) ** 2 + (T.y - Py) ** 2);
+  const PS = Math.sqrt((S.x - Px) ** 2 + (S.y - Py) ** 2);
+
+  const correct = `${r1(PT)} unités`;
+  const cands = [
+    { text: `${r1(PS)} unités`, why: `C'est la mesure de ${mth(mSeg('P','S'))}. Le point ${mth('T')} est celui qui se trouve sur l'axe des <span class="${M}">x</span>, donc ${mth(pt(a, 0))}.` },
+    { text: `${r1(Math.abs(T.x - Px) + Math.abs(T.y - Py))} unités`, why: `Tu as additionné les accroissements au lieu d'appliquer la formule de la distance : <span class="${M}">&radic;(&Delta;x&sup2; + &Delta;y&sup2;)</span>.` },
+    { text: `${r1(Math.sqrt(a * a + b * b))} unités`, why: `C'est la mesure de ${mth(mSeg('S','T'))} au complet. La question porte sur ${mth(mSeg('P','T'))}, où ${mth('P')} est le point d'intersection des deux droites.` },
+    { text: `${r1(Math.abs(T.x - Px))} unités`, why: `Tu n'as tenu compte que de l'accroissement horizontal. L'accroissement vertical (<span class="${M}">${r1(Math.abs(Py))}</span>) doit aussi entrer dans la formule.` },
+  ];
+  return mcq('Expert',
+    `Le point ${mth('P')} est le point d'intersection des deux droites perpendiculaires ${mth('WN')} et ${mth('ST')} représentées dans un plan cartésien.<br>
+     &bull; L'équation associée à ${mth('ST')} est ${mth(symForm(Rk(a), Rk(b)))}.<br>
+     &bull; Le point ${mth('T')} est situé sur l'axe des ${mth('x')}.<br>
+     &bull; La valeur initiale de ${mth('WN')} est ${mth(frNum(v))}.<br>
+     Au dixième d'unité près, quelle est la mesure de ${mth(seg('P','T'))} ?`,
+    correct,
+    `Pente de <span class="${M}">ST</span> : <span class="${M}">&minus;b / a = ${rs(mSTr)}</span>. Comme <span class="${M}">WN</span> lui est perpendiculaire, sa pente est son inverse opposé <span class="${M}">${rs(mWNr)}</span> et son équation est <span class="${M}">${fonc(mWNr, Rk(v))}</span>. Le point d'intersection est <span class="${M}">P (${r2(Px)}, ${r2(Py)})</span>, et <span class="${M}">T ${pt(a, 0)}</span>. D'où <span class="${M}">${mSeg('P','T')} = &radic;((${frNum(a)} &minus; ${r2(Px)})&sup2; + (0 &minus; ${r2(Py)})&sup2;) &asymp; ${r1(PT)}</span> unités.`,
+    cands,
+    i => ({ text: `${r1(PT + i * 10)} unités`, why: `Cette mesure ne correspond pas à la distance entre le point d'intersection et ${mth('T')}.` })
+  );
+}
+
+// E3 — Équation de la droite frontière VS  (cahier p. 275, n° 3)
+function e3_frontiereVS(){
+  const A = choice([2, 3, 4, -2, -3]);
+  const B = choice([-5, -4, 5, 4]);
+  const yv = ri(3, 12) * choice([1, -1]);
+  const C = -B * yv;                            // V(0, yv) sur VQ : By + C = 0
+  const eqVQ = genForm(A, B, C);
+
+  const a = rinz2(-30, 30), b = rinz2(-30, 30);
+  const g = gcd(b, a);
+  const t = choice([1, 2, -1]);
+  const xs = (a / g) * t;
+  const ys = b - (b / g) * t;
+  if(xs === 0 || ys === 0 || ys === yv || xs === a) return e3_frontiereVS();  // ni degenere, ni VS verticale/horizontale
+  const mVS = R(ys - yv, xs);
+  const correct = fonc(mVS, Rk(yv));
+  const cands = [
+    { text: fonc(Rinv(mVS), Rk(yv)), why: `Le rapport de la pente est inversé : <span class="${M}">&Delta;y / &Delta;x</span>.` },
+    { text: fonc(mVS, Rk(ys)), why: `Tu as utilisé l'ordonnée de ${mth('S')} comme valeur initiale. Comme ${mth('V')} est sur l'axe des ${mth('y')}, c'est son ordonnée <span class="${M}">${frNum(yv)}</span> qui est la valeur initiale de ${mth('VS')}.` },
+    { text: fonc(Rneg(mVS), Rk(yv)), why: `Erreur de signe sur la pente : les coordonnées doivent être soustraites dans le même ordre.` },
+    { text: fonc(R(-A, B), Rk(yv)), why: `C'est la pente de ${mth('VQ')}, pas celle de ${mth('VS')}. La droite ${mth('VS')} passe par ${mth('V')} et ${mth('S')}.` },
+  ];
+  return mcq('Expert',
+    `La droite ${mth('VS')} constitue la frontière entre deux zones d'une ville.<br>
+     &bull; L'équation de la droite ${mth('VQ')} est ${mth(eqVQ)}.<br>
+     &bull; L'équation de la droite ${mth('SR')} est ${mth(symForm(Rk(a), Rk(b)))}.<br>
+     &bull; Le point ${mth('V')} est situé sur l'axe des ${mth('y')}.<br>
+     &bull; L'abscisse du point ${mth('S')} est ${mth(frNum(xs))}.<br>
+     Détermine l'équation de la droite ${mth('VS')}.`,
+    correct,
+    `Comme <span class="${M}">V</span> est sur l'axe des <span class="${M}">y</span>, son abscisse est 0 : dans l'équation de <span class="${M}">VQ</span>, on obtient <span class="${M}">V ${pt(0, yv)}</span>. Le point <span class="${M}">S</span> est sur <span class="${M}">SR</span> : avec <span class="${M}">x = ${frNum(xs)}</span>, on trouve <span class="${M}">S ${pt(xs, ys)}</span>. La pente de <span class="${M}">VS</span> vaut <span class="${M}">(${frNum(ys)} &minus; (${frNum(yv)})) / (${frNum(xs)} &minus; 0) = ${rs(mVS)}</span> et sa valeur initiale est <span class="${M}">${frNum(yv)}</span>, d'où <span class="${M}">${correct}</span>.`,
+    cands,
+    i => ({ text: fonc(mVS, Rk(yv + i)), why: `Cette valeur initiale ne correspond pas à l'ordonnée de ${mth('V')}.` })
+  );
+}
+
+// E4 — Mesure d'un angle via les pentes et la trigonométrie  (cahier p. 275, n° 4)
+function e4_angleTriangle(){
+  const k = choice([2, 3, 4, 5]);
+  let j = choice([1, 2, 3, 4, 6]);
+  while(j === k) j = choice([1, 2, 3, 4, 6]);
+  const A = { x: ri(-6, 0), y: ri(-6, 0) };
+  const B = { x: A.x + 3 * k, y: A.y + 4 * k };
+  const C = { x: B.x - 4 * j, y: B.y + 3 * j };
+  const mAB = R(4, 3);
+  const eqAB = genFromMB(mAB, Rsub(Rk(A.y), Rmul(mAB, Rk(A.x))));
+  const angA = Math.atan2(5 * j, 5 * k) * 180 / Math.PI;
+  const angC = 90 - angA;
+
+  const correct = `${r1(angA)}&deg;`;
+  const cands = [
+    { text: `${r1(angC)}&deg;`, why: `C'est la mesure de l'angle ${mth('C')}. Les deux angles aigus sont complémentaires : leur somme vaut <span class="${M}">90&deg;</span>. L'angle ${mth('A')} est celui dont le côté opposé est ${mth(seg('B','C'))}.` },
+    { text: `${r1(Math.atan2(5 * k, 5 * j) * 180 / Math.PI)}&deg;`, why: `Le rapport trigonométrique est inversé : <span class="${M}">tan A = ${mSeg('B','C')} / ${mSeg('A','B')}</span>, soit le côté <em>opposé</em> sur le côté <em>adjacent</em>.` },
+    { text: `90&deg;`, why: `L'angle droit du triangle se trouve en ${mth('B')} : c'est là que ${mth(seg('A','B'))} et ${mth(seg('B','C'))} se rencontrent perpendiculairement (le produit de leurs pentes vaut <span class="${M}">&minus;1</span>).` },
+    { text: `${r1(180 - angA)}&deg;`, why: `Cet angle est le supplémentaire de l'angle cherché. Dans un triangle rectangle, les deux angles aigus sont inférieurs à <span class="${M}">90&deg;</span>.` },
+  ];
+  return mcq('Expert',
+    `Le triangle ${mth('ABC')} est rectangle en ${mth('B')}.<br>
+     &bull; L'équation de la droite ${mth('AB')} est ${mth(eqAB)}.<br>
+     &bull; ${mth('A ' + pt(A.x, A.y))} et ${mth('C ' + pt(C.x, C.y))}.<br>
+     Détermine la mesure de l'angle ${mth('A')}, au dixième de degré près.`,
+    correct,
+    `La pente de <span class="${M}">AB</span> est <span class="${M}">${rs(mAB)}</span> ; comme le triangle est rectangle en <span class="${M}">B</span>, la pente de <span class="${M}">BC</span> est <span class="${M}">${rs(Rneg(Rinv(mAB)))}</span>. L'intersection des deux droites donne <span class="${M}">B ${pt(B.x, B.y)}</span>. Alors <span class="${M}">${mSeg('A','B')} = ${frNum(5 * k)}</span> et <span class="${M}">${mSeg('B','C')} = ${frNum(5 * j)}</span>, donc <span class="${M}">tan A = ${frNum(5 * j)} / ${frNum(5 * k)}</span> et <span class="${M}">m&ang;A &asymp; ${r1(angA)}&deg;</span>.`,
+    cands,
+    i => ({ text: `${r1(angA + i)}&deg;`, why: `Cette mesure ne correspond pas au rapport <span class="${M}">${mSeg('B','C')} / ${mSeg('A','B')}</span>.` })
+  );
+}
+
+// E5 — Triangles semblables : rapport de similitude et mesure manquante  (cahier p. 276, n° 5 et p. 279, n° 11)
+function e5_trianglesSemblables(){
+  const kn = choice([2, 3, 4, 5, 3, 4]), kd = choice([1, 2]);
+  const rap = R(kn, kd);
+  if(Req(rap, Rk(1))) return e5_trianglesSemblables();
+  const base = choice([12, 16, 20, 24, 28, 36]) * kd;
+  const cote = choice([15, 18, 21, 27, 30]) * kd;
+  const mAB = base, mCD = Rval(Rmul(rap, Rk(base)));
+  const mBE = cote, mDE = Rval(Rmul(rap, Rk(cote)));
+
+  const correct = `${frNum(mDE)} unités`;
+  const cands = [
+    { text: `${frNum(Rval(Rdiv(Rk(cote), rap)))} unités`, why: `Le rapport de similitude a été appliqué à l'envers. Comme <span class="${M}">${mSeg('C','D')} / ${mSeg('A','B')} = ${rs(rap)}</span>, la mesure cherchée est <span class="${M}">${mSeg('B','E')} &times; ${rs(rap)}</span>.` },
+    { text: `${frNum(cote + (mCD - mAB))} unités`, why: `Tu as appliqué l'écart de façon <em>additive</em>. Dans des figures semblables, les mesures homologues sont proportionnelles : elles se multiplient par le rapport de similitude.` },
+    { text: `${frNum(mCD)} unités`, why: `C'est la mesure de ${mth(mSeg('C','D'))}, déjà donnée dans l'énoncé.` },
+    { text: `${frNum(cote)} unités`, why: `C'est la mesure de ${mth(mSeg('B','E'))} dans le triangle de départ. Il faut encore la multiplier par le rapport de similitude.` },
+  ];
+  return mcq('Expert',
+    `Les triangles ${mth('ABE')} et ${mth('CDE')} sont semblables, les sommets étant nommés dans l'ordre des correspondances.<br>
+     &bull; ${mth(mSeg('A','B') + ' = ' + frNum(mAB))} unités et ${mth(mSeg('C','D') + ' = ' + frNum(mCD))} unités.<br>
+     &bull; ${mth(mSeg('B','E') + ' = ' + frNum(mBE))} unités.<br>
+     Détermine ${mth(mSeg('D','E'))}.`,
+    correct,
+    `Le rapport de similitude est <span class="${M}">k = ${mSeg('C','D')} / ${mSeg('A','B')} = ${frNum(mCD)} / ${frNum(mAB)} = ${rs(rap)}</span>. Les mesures homologues sont proportionnelles, donc <span class="${M}">${mSeg('D','E')} = ${rs(rap)} &times; ${frNum(mBE)} = ${frNum(mDE)}</span> unités.`,
+    cands,
+    i => ({ text: `${frNum(mDE + i)} unités`, why: `Cette mesure ne respecte pas le rapport de similitude <span class="${M}">${rs(rap)}</span>.` })
+  );
+}
+
+// E6 — Triangle rectangle ET isocèle : conclusion + justification  (cahier p. 276, n° 6)
+function e6_rectangleIsocele(){
+  const n = choice([3, 4, 5, 2]), d = choice([4, 3, 2, 5]);
+  if(n === d) return e6_rectangleIsocele();
+  const t = choice([2, 3, 4]);
+  const m1 = R(n, d), m2 = Rneg(Rinv(m1));
+  const Q = { x: ri(4, 12) * 10, y: n * t * choice([1, 1, -1]) };
+  const tt = Q.y / n;
+  const P = { x: Q.x - tt * d, y: 0 };
+  const V = { x: Q.x + Math.round(tt) * n, y: Q.y - Math.round(tt) * d };
+  const mPQ = Math.sqrt(dist2(P.x, P.y, Q.x, Q.y));
+  const mVQ = Math.sqrt(dist2(V.x, V.y, Q.x, Q.y));
+  if(Math.abs(mPQ - mVQ) > 1e-9 || P.x === Q.x) return e6_rectangleIsocele();
+
+  const bPQ = Rsub(Rk(Q.y), Rmul(m1, Rk(Q.x)));
+  const bVQ = Rsub(Rk(Q.y), Rmul(m2, Rk(Q.x)));
+  const eqPQ = genFromMB(m1, bPQ), eqVQ = genFromMB(m2, bVQ);
+
+  const correct = `Rectangle en ${mth('Q')} et isocèle : le produit des pentes de ${mth('PQ')} et ${mth('VQ')} vaut ${mth('&minus;1')}, et ${mth(mSeg('P','Q') + ' = ' + mSeg('V','Q'))}`;
+  const cands = [
+    { text: `Rectangle en ${mth('P')} et isocèle : ${mth('P')} est sur l'axe des ${mth('x')}, donc l'angle y est droit`, why: `Être situé sur un axe ne crée aucun angle droit. L'angle droit se trouve en ${mth('Q')}, où les deux droites de pentes <span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span> se rencontrent : leur produit vaut <span class="${M}">&minus;1</span>.` },
+    { text: `Isocèle, mais pas rectangle : deux côtés sont isométriques, sans angle droit`, why: `Les deux côtés sont bien isométriques, mais le triangle <em>est</em> rectangle : le produit des pentes de ${mth('PQ')} et ${mth('VQ')} vaut exactement <span class="${M}">&minus;1</span>.` },
+    { text: `Rectangle, mais pas isocèle : le produit des pentes vaut ${mth('&minus;1')}, mais les deux cathètes ont des mesures différentes`, why: `Le calcul des distances montre le contraire : <span class="${M}">${mSeg('P','Q')} = ${mSeg('V','Q')} = ${r2(mPQ)}</span> unités. Le triangle est donc aussi isocèle.` },
+    { text: `Ni rectangle ni isocèle : les pentes ne sont ni égales ni inverses opposées`, why: `Les pentes sont <span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span> : elles sont précisément inverses opposées, donc les droites sont perpendiculaires.` },
+  ];
+  return mcq('Expert',
+    `Considérons le triangle ${mth('PQV')} représenté dans le plan cartésien.<br>
+     &bull; Le point ${mth('P')} est situé sur l'axe des ${mth('x')}.<br>
+     &bull; L'équation de ${mth('PQ')} est ${mth(eqPQ)}.<br>
+     &bull; L'équation de ${mth('VQ')} est ${mth(eqVQ)}.<br>
+     &bull; ${mth('V ' + pt(V.x, V.y))}.<br>
+     Quelle conclusion, et quelle justification, sont exactes ?`,
+    correct,
+    `<span class="${M}">P</span> est le zéro de <span class="${M}">PQ</span> : <span class="${M}">P ${pt(P.x, P.y)}</span>. L'intersection des deux droites donne <span class="${M}">Q ${pt(Q.x, Q.y)}</span>. Les pentes <span class="${M}">${rs(m1)}</span> et <span class="${M}">${rs(m2)}</span> ont un produit de <span class="${M}">&minus;1</span> : le triangle est rectangle en <span class="${M}">Q</span>. De plus <span class="${M}">${mSeg('P','Q')} = ${mSeg('V','Q')} = ${r2(mPQ)}</span> unités : il est aussi isocèle.`,
+    cands, null);
+}
+
+// E7 — Losange, mais pas un carré  (cahier p. 276, n° 7)
+function e7_losangePasCarre(){
+  const a = choice([2, 3, 4, 5]);
+  let b = choice([2, 3, 4, 5, 6]);
+  while(b === a) b = choice([2, 3, 4, 5, 6]);
+  const u = { x: a, y: b }, v = { x: b, y: a };
+  const P = { x: ri(-5, 2), y: ri(-5, 2) };
+  const A = P;
+  const B = { x: P.x + u.x, y: P.y + u.y };
+  const C = { x: P.x + u.x + v.x, y: P.y + u.y + v.y };
+  const D = { x: P.x + v.x, y: P.y + v.y };
+  const cl = classeQuad(u, v);
+  if(cl !== 'un losange, mais pas un carré') return e7_losangePasCarre();
+
+  const nu = u.x*u.x + u.y*u.y, dot = u.x*v.x + u.y*v.y;
+  const mAB = R(u.y, u.x), mBC = R(v.y, v.x);
+  const graph = {
+    xMin: Math.min(A.x,B.x,C.x,D.x) - 2, xMax: Math.max(A.x,B.x,C.x,D.x) + 2,
+    yMin: Math.min(A.y,B.y,C.y,D.y) - 2, yMax: Math.max(A.y,B.y,C.y,D.y) + 2,
+    polygon: [{...A, label:'A'}, {...B, label:'B'}, {...C, label:'C'}, {...D, label:'D'}],
+  };
+
+  const correct = `Un losange, mais pas un carré : les quatre côtés sont isométriques, mais le produit des pentes de deux côtés adjacents ne vaut pas ${mth('&minus;1')}`;
+  const cands = [
+    { text: `Un carré : les quatre côtés sont isométriques et les côtés adjacents sont perpendiculaires`, why: `Les côtés sont bien isométriques, mais les côtés adjacents ne sont pas perpendiculaires : <span class="${M}">(${rs(mAB)}) &times; (${rs(mBC)}) &ne; &minus;1</span>. Il manque donc les angles droits pour conclure au carré.` },
+    { text: `Un rectangle, mais pas un carré : les côtés adjacents sont perpendiculaires, sans être isométriques`, why: `C'est l'inverse de la situation : ici les côtés <em>sont</em> isométriques (<span class="${M}">${mSeg('A','B')}&sup2; = ${mSeg('B','C')}&sup2; = ${frNum(nu)}</span>) et les angles ne sont <em>pas</em> droits.` },
+    { text: `Un parallélogramme, sans être ni un losange ni un rectangle`, why: `Les quatre côtés sont isométriques, ce qui suffit pour conclure qu'il s'agit d'un losange.` },
+    { text: `Un trapèze, car un seul couple de côtés opposés est parallèle`, why: `Les <em>deux</em> couples de côtés opposés sont parallèles : <span class="${M}">AB</span> et <span class="${M}">DC</span> ont la même pente, tout comme <span class="${M}">BC</span> et <span class="${M}">AD</span>.` },
+  ];
+  return mcq('Expert',
+    `Soit le quadrilatère ${mth('ABCD')} représenté dans le plan cartésien ci-dessous, de sommets ${mth('A ' + pt(A.x,A.y))}, ${mth('B ' + pt(B.x,B.y))}, ${mth('C ' + pt(C.x,C.y))} et ${mth('D ' + pt(D.x,D.y))}.<br>Quelle conclusion, et quelle justification, sont exactes ?`,
+    correct,
+    `Les quatre côtés ont le même carré de longueur : <span class="${M}">${frNum(nu)}</span>, donc ${mth(mSeg('A','B'))} = ${mth(mSeg('B','C'))} = ${mth(mSeg('C','D'))} = ${mth(mSeg('D','A'))} : c'est un losange. Mais les pentes de deux côtés adjacents sont <span class="${M}">${rs(mAB)}</span> et <span class="${M}">${rs(mBC)}</span>, de produit <span class="${M}">${r2(Rval(Rmul(mAB, mBC)))} &ne; &minus;1</span> (le produit scalaire vaut <span class="${M}">${frNum(dot)}</span>) : les angles ne sont pas droits, ce n'est donc pas un carré.`,
+    cands, null, { graph });
+}
+
+// E8 — Parallélogramme, mais pas rectangle : René a-t-il raison ?  (cahier p. 279, n° 9)
+function e8_reneParallelogramme(){
+  const k = choice([1, 2, 3]);
+  const u = { x: 4 * k * 10, y: 3 * k * 10 };
+  let v = { x: choice([10, 20, 30]), y: -choice([20, 30, 40]) };
+  let guard = 0;
+  while(guard++ < 40 && (u.x*v.x + u.y*v.y === 0 || u.x*u.x + u.y*u.y === v.x*v.x + v.y*v.y)){
+    v = { x: choice([10, 20, 30]), y: -choice([20, 30, 40, 50]) };
+  }
+  const P = { x: 0, y: choice([10, 20, 24, 30]) };
+  const Q = { x: P.x + u.x, y: P.y + u.y };
+  const Rp = { x: P.x + u.x + v.x, y: P.y + u.y + v.y };
+  const S = { x: P.x + v.x, y: P.y + v.y };
+  const cl = classeQuad(u, v);
+  if(cl !== 'un parallélogramme, sans être ni un losange ni un rectangle') return e8_reneParallelogramme();
+
+  const mPQ = R(u.y, u.x), mQR = R(v.y, v.x);
+  const graph = {
+    xMin: Math.min(P.x,Q.x,Rp.x,S.x) - 20, xMax: Math.max(P.x,Q.x,Rp.x,S.x) + 20,
+    yMin: Math.min(P.y,Q.y,Rp.y,S.y) - 20, yMax: Math.max(P.y,Q.y,Rp.y,S.y) + 20,
+    polygon: [{...P, label:'P'}, {...Q, label:'Q'}, {...Rp, label:'R'}, {...S, label:'S'}],
+  };
+
+  const correct = `Oui : ${mth('PQ')} &#8741; ${mth('SR')} et ${mth('QR')} &#8741; ${mth('PS')}, mais le produit des pentes de deux côtés adjacents ne vaut pas ${mth('&minus;1')}`;
+  const cands = [
+    { text: `Non, c'est un rectangle : les côtés opposés sont parallèles et les côtés adjacents sont perpendiculaires`, why: `Les pentes de deux côtés adjacents sont <span class="${M}">${rs(mPQ)}</span> et <span class="${M}">${rs(mQR)}</span>. Leur produit vaut <span class="${M}">${r2(Rval(Rmul(mPQ, mQR)))}</span>, et non <span class="${M}">&minus;1</span> : les angles ne sont donc pas droits.` },
+    { text: `Non, ce n'est même pas un parallélogramme : les côtés opposés n'ont pas la même pente`, why: `Les côtés opposés ont bel et bien la même pente : ${mth('PQ')} et ${mth('SR')} ont tous deux une pente de <span class="${M}">${rs(mPQ)}</span>. C'est donc bien un parallélogramme.` },
+    { text: `Oui, mais parce que les quatre côtés n'ont pas la même mesure`, why: `La conclusion est bonne, mais la justification ne l'est pas : des côtés de mesures différentes excluent le <em>losange</em>, pas le rectangle. Ce qui exclut le rectangle, c'est l'absence d'angle droit.` },
+    { text: `Non, c'est un losange : les quatre côtés sont isométriques`, why: `<span class="${M}">${mSeg('P','Q')}&sup2; = ${frNum(u.x*u.x + u.y*u.y)}</span> alors que <span class="${M}">${mSeg('Q','R')}&sup2; = ${frNum(v.x*v.x + v.y*v.y)}</span> : les côtés adjacents n'ont pas la même mesure.` },
+  ];
+  return mcq('Expert',
+    `Dans le plan cartésien ci-dessous, on a représenté le quadrilatère ${mth('PQRS')} de sommets ${mth('P ' + pt(P.x,P.y))}, ${mth('Q ' + pt(Q.x,Q.y))}, ${mth('R ' + pt(Rp.x,Rp.y))} et ${mth('S ' + pt(S.x,S.y))}.<br>René affirme que cette figure est un parallélogramme, mais qu'il ne s'agit pas d'un rectangle. A-t-il raison ?`,
+    correct,
+    `Pentes : <span class="${M}">PQ</span> et <span class="${M}">SR</span> valent toutes deux <span class="${M}">${rs(mPQ)}</span> ; <span class="${M}">QR</span> et <span class="${M}">PS</span> valent toutes deux <span class="${M}">${rs(mQR)}</span>. Les deux couples de côtés opposés sont donc parallèles : c'est un parallélogramme. Mais <span class="${M}">(${rs(mPQ)}) &times; (${rs(mQR)}) = ${r2(Rval(Rmul(mPQ, mQR)))} &ne; &minus;1</span> : aucun angle n'est droit, ce n'est pas un rectangle. René a raison.`,
+    cands, null, { graph });
+}
+
+// E9 — Aire d'un trapèze dans le plan cartésien  (cahier p. 279, n° 10)
+function e9_aireTrapeze(){
+  const p = choice([4, 5, 6]);
+  let q = choice([2, 3, 4]);
+  while(q >= p) q = choice([2, 3]);
+  let r = choice([1, 2, 3]);
+  if((r * (p + q)) % 2 !== 0) r = r + 1;
+  const s = ri(0, p - q);
+  const A = { x: ri(-8, -2), y: ri(-8, -2) };
+  const E = { x: A.x + 4 * p, y: A.y + 3 * p };
+  const B = { x: A.x - 3 * r + 4 * s, y: A.y + 4 * r + 3 * s };
+  const D = { x: B.x + 4 * q, y: B.y + 3 * q };
+  const b1 = 5 * p, b2 = 5 * q, h = 5 * r;
+  const aire = (b1 + b2) * h / 2;
+
+  const graph = {
+    xMin: Math.min(A.x,B.x,D.x,E.x) - 2, xMax: Math.max(A.x,B.x,D.x,E.x) + 2,
+    yMin: Math.min(A.y,B.y,D.y,E.y) - 2, yMax: Math.max(A.y,B.y,D.y,E.y) + 2,
+    polygon: [{...A, label:'A'}, {...E, label:'E'}, {...D, label:'D'}, {...B, label:'B'}],
+  };
+
+  const correct = `${frNum(aire)} unités&sup2;`;
+  const cands = [
+    { text: `${frNum((b1 + b2) * h)} unités&sup2;`, why: `Tu as oublié de diviser par 2 : l'aire d'un trapèze est <span class="${M}">(B + b) &times; h / 2</span>.` },
+    { text: `${frNum(b1 * h)} unités&sup2;`, why: `Tu n'as utilisé qu'une seule des deux bases. Le trapèze en a deux, de mesures <span class="${M}">${frNum(b1)}</span> et <span class="${M}">${frNum(b2)}</span>.` },
+    { text: `${frNum(Math.abs(b1 - b2) * h / 2)} unités&sup2;`, why: `Les deux bases s'<em>additionnent</em> dans la formule de l'aire du trapèze, elles ne se soustraient pas.` },
+    { text: `${frNum(b1 * b2 / 2)} unités&sup2;`, why: `Tu as multiplié les deux bases entre elles. La hauteur <span class="${M}">${frNum(h)}</span>, mesurée perpendiculairement aux bases, doit intervenir.` },
+  ];
+  return mcq('Expert',
+    `Dans le plan cartésien ci-dessous, ${mth('ABDE')} est un trapèze dans lequel ${mth(seg('B','D'))} est parallèle à ${mth(seg('A','E'))}. Les sommets sont ${mth('A ' + pt(A.x,A.y))}, ${mth('B ' + pt(B.x,B.y))}, ${mth('D ' + pt(D.x,D.y))} et ${mth('E ' + pt(E.x,E.y))}.<br>Détermine l'aire du trapèze ${mth('ABDE')}.`,
+    correct,
+    `Les deux bases : <span class="${M}">${mSeg('A','E')} = &radic;${frNum(dist2(A.x,A.y,E.x,E.y))} = ${frNum(b1)}</span> et <span class="${M}">${mSeg('B','D')} = &radic;${frNum(dist2(B.x,B.y,D.x,D.y))} = ${frNum(b2)}</span>. La hauteur, mesurée perpendiculairement aux bases, vaut <span class="${M}">${frNum(h)}</span>. Donc aire <span class="${M}">= (${frNum(b1)} + ${frNum(b2)}) &times; ${frNum(h)} / 2 = ${frNum(aire)}</span> unités&sup2;.`,
+    cands,
+    i => ({ text: `${frNum(aire + i * 5)} unités&sup2;`, why: `Cette valeur ne correspond pas à la formule de l'aire du trapèze appliquée aux mesures calculées.` }),
+    { graph }
+  );
+}
+
+// E10 — Trajectoires perpendiculaires : avion, bateau et quai  (cahier p. 280, n° 12)
+function e10_avionHudson(){
+  const k = choice([2, 3, 4, 5]);
+  const A1 = { x: choice([40, 50, 60]), y: choice([20, 30, 40]) };
+  const A2 = { x: A1.x + 10, y: A1.y + 10 * k };
+  const mAvion = R(k), mBateau = Rneg(Rinv(mAvion));
+  const B = { x: choice([140, 150, 160, 170]), y: choice([70, 80, 90]) };
+  const bAvion = Rsub(Rk(A1.y), Rmul(mAvion, Rk(A1.x)));
+  const bBateau = Rsub(Rk(B.y), Rmul(mBateau, Rk(B.x)));
+  // position de l'avion = intersection des deux trajectoires
+  const ix = Rval(Rdiv(Rsub(bBateau, bAvion), Rsub(mAvion, mBateau)));
+  const iy = Rval(mAvion) * ix + Rval(bAvion);
+  // quai Q : zéro de la trajectoire du bateau
+  const qx = Rval(Rdiv(Rneg(bBateau), mBateau));
+  const dAvionQuai = Math.sqrt((qx - ix) ** 2 + iy ** 2);
+  const dBQuai = Math.sqrt((qx - B.x) ** 2 + B.y ** 2);
+  const dA1Quai = Math.sqrt((qx - A1.x) ** 2 + A1.y ** 2);
+  if(!(qx > ix && iy > 0 && ix > 0)) return e10_avionHudson();
+
+  const graph = {
+    xMin: 0, xMax: Math.ceil((qx + 60) / 50) * 50, yMin: -20, yMax: Math.ceil((Math.max(iy, B.y) + 60) / 50) * 50,
+    lines: [
+      { m: Rval(mAvion), b: Rval(bAvion), label: 'avion' },
+      { m: Rval(mBateau), b: Rval(bBateau), label: 'bateau' },
+    ],
+    points: [
+      { x: A1.x, y: A1.y, label: 'A₁' }, { x: A2.x, y: A2.y, label: 'A₂' },
+      { x: B.x, y: B.y, label: 'B' }, { x: qx, y: 0, label: 'Q' },
+    ],
+  };
+
+  const correct = `${r2(dAvionQuai)} unités`;
+  const cands = [
+    { text: `${r2(dBQuai)} unités`, why: `C'est la distance entre la position <em>initiale</em> du bateau et le quai. La question porte sur la distance entre l'<em>avion</em> et le quai.` },
+    { text: `${r2(dA1Quai)} unités`, why: `Tu as utilisé le point ${mth('A₁')}, qui est une position de l'avion <em>avant</em> son arrêt. L'avion s'immobilise au point d'intersection des deux trajectoires.` },
+    { text: `${r2(Math.abs(qx - ix) + Math.abs(iy))} unités`, why: `Tu as additionné les accroissements. Il faut appliquer la formule de la distance : <span class="${M}">&radic;(&Delta;x&sup2; + &Delta;y&sup2;)</span>.` },
+    { text: `${r2(qx)} unités`, why: `C'est l'abscisse du quai, donc sa distance à l'origine — pas sa distance à l'avion.` },
+  ];
+  return mcq('Expert',
+    `Un avion amerrit sur une rivière ; un bateau se dirige immédiatement vers lui. Les deux trajectoires sont perpendiculaires.<br>
+     &bull; Coordonnées de l'avion à deux endroits avant son arrêt : ${mth('A₁ ' + pt(A1.x, A1.y))} et ${mth('A₂ ' + pt(A2.x, A2.y))}.<br>
+     &bull; Position du bateau au moment où il commence à se déplacer vers l'avion : ${mth('B ' + pt(B.x, B.y))}.<br>
+     &bull; L'avion s'immobilise au point de rencontre des deux trajectoires.<br>
+     Le bateau doit ensuite transporter les passagers jusqu'au quai ${mth('Q')}, situé sur l'axe des abscisses, en suivant sa trajectoire. Quelle est la distance qui sépare l'emplacement de l'avion de celui du quai, au centième d'unité près ?`,
+    correct,
+    `Trajectoire de l'avion : pente <span class="${M}">${rs(mAvion)}</span>, donc <span class="${M}">${fonc(mAvion, bAvion)}</span>. La trajectoire du bateau lui est perpendiculaire : pente <span class="${M}">${rs(mBateau)}</span>, donc <span class="${M}">${fonc(mBateau, bBateau)}</span>. Leur intersection place l'avion en <span class="${M}">(${r2(ix)}, ${r2(iy)})</span>. Le quai est le zéro de la trajectoire du bateau : <span class="${M}">Q (${r2(qx)}, 0)</span>. La distance vaut <span class="${M}">&radic;((${r2(qx)} &minus; ${r2(ix)})&sup2; + ${r2(iy)}&sup2;) &asymp; ${r2(dAvionQuai)}</span> unités.`,
+    cands,
+    i => ({ text: `${r2(dAvionQuai + i * 5)} unités`, why: `Cette distance ne correspond pas au calcul entre le point d'arrêt de l'avion et le quai.` }),
+    { graph }
+  );
+}
+
+// E11 — Sommets manquants d'un carré  (cahier p. 278, n° 7)
+function e11_sommetsCarre(){
+  const a = choice([2, 3, 4, 5, 6]), b = choice([1, 2, 3, 4, 5]);
+  const u = { x: a, y: b };
+  const rotCCW = { x: -u.y, y: u.x };
+  const rotCW = { x: u.y, y: -u.x };
+  const A = { x: ri(-4, 3), y: ri(-4, 3) };
+  const B = { x: A.x + u.x, y: A.y + u.y };
+  const C = { x: B.x + rotCCW.x, y: B.y + rotCCW.y };
+  const D = { x: A.x + rotCCW.x, y: A.y + rotCCW.y };
+  const Cw = { x: B.x + rotCW.x, y: B.y + rotCW.y };
+  const Dw = { x: A.x + rotCW.x, y: A.y + rotCW.y };
+
+  const correct = `C ${pt(C.x, C.y)} et D ${pt(D.x, D.y)}`;
+  const cands = [
+    { text: `C ${pt(Cw.x, Cw.y)} et D ${pt(Dw.x, Dw.y)}`, why: `C'est le carré construit dans le sens <em>horaire</em>. L'énoncé précise que les sommets sont nommés dans le sens antihoraire : la rotation de <span class="${M}">${seg('A','B')}</span> d'un quart de tour se fait donc dans l'autre sens, soit <span class="${M}">(x, y) &rarr; (&minus;y, x)</span>.` },
+    { text: `C ${pt(B.x + u.x, B.y + u.y)} et D ${pt(A.x + u.x, A.y + u.y)}`, why: `Tu as ajouté de nouveau le vecteur <span class="${M}">${seg('A','B')}</span> au lieu de le faire tourner d'un quart de tour. Les quatre points seraient alignés.` },
+    { text: `C ${pt(D.x, D.y)} et D ${pt(C.x, C.y)}`, why: `Les deux sommets sont permutés. En parcourant le carré ${mth('ABCD')}, le sommet ${mth('C')} est adjacent à ${mth('B')}, et ${mth('D')} est adjacent à ${mth('A')}.` },
+    { text: `C ${pt(A.x + rotCCW.x, A.y + rotCCW.y)} et D ${pt(B.x + rotCCW.x, B.y + rotCCW.y)}`, why: `Les rôles de ${mth('A')} et de ${mth('B')} sont inversés dans la translation : ${mth('C')} s'obtient à partir de ${mth('B')}, et ${mth('D')} à partir de ${mth('A')}.` },
+  ];
+  return mcq('Expert',
+    `${mth('ABCD')} est un carré dont les sommets sont nommés dans le sens antihoraire. On connaît ${mth('A ' + pt(A.x, A.y))} et ${mth('B ' + pt(B.x, B.y))}.<br>Détermine les coordonnées des sommets ${mth('C')} et ${mth('D')}.`,
+    correct,
+    `Le vecteur <span class="${M}">${seg('A','B')}</span> a pour accroissements <span class="${M}">(${frNum(u.x)}, ${frNum(u.y)})</span>, et <span class="${M}">${mSeg('A','B')} = &radic;${frNum(a*a + b*b)}</span>. Le côté suivant doit lui être perpendiculaire et de même mesure : dans le sens antihoraire, on applique <span class="${M}">(x, y) &rarr; (&minus;y, x)</span>, ce qui donne les accroissements <span class="${M}">(${frNum(rotCCW.x)}, ${frNum(rotCCW.y)})</span>. Alors <span class="${M}">C = B + (${frNum(rotCCW.x)}, ${frNum(rotCCW.y)}) = ${pt(C.x, C.y)}</span> et <span class="${M}">D = A + (${frNum(rotCCW.x)}, ${frNum(rotCCW.y)}) = ${pt(D.x, D.y)}</span>.`,
+    cands, null);
+}
+
+// E12 — Aire d'un triangle défini par deux droites et l'axe des x, plan gradué en cm  (cahier p. 272, 5e exemple)
+function e12_aireIntersection(){
+  const m1 = choice([2, 3, 4, -2, -3, -4]);
+  let m2 = choice([1, 2, 3, 5, -1, -2, -3, -5]);
+  while(m2 === m1) m2 = choice([1, 2, 3, 5, -1, -2, -3, -5]);
+  const w = choice([1, 2, 3]);
+  const Sx = ri(-2, 6), Sy = m1 * m2 * w;
+  const P1 = Sx - m2 * w, P2 = Sx - m1 * w;
+  const base = Math.abs(P2 - P1), haut = Math.abs(Sy);
+  const aire = base * haut / 2;
+  if(Sy === 0 || base < 3 || !Number.isInteger(aire)) return e12_aireIntersection();
+  const b1 = Rsub(Rk(Sy), Rmul(Rk(m1), Rk(Sx)));
+  const b2 = Rsub(Rk(Sy), Rmul(Rk(m2), Rk(Sx)));
+  const eq1 = fonc(Rk(m1), b1), eq2 = genFromMB(Rk(m2), b2);
+
+  const graph = {
+    xMin: Math.min(P1, P2, Sx) - 3, xMax: Math.max(P1, P2, Sx) + 3,
+    yMin: Math.min(0, Sy) - 3, yMax: Math.max(0, Sy) + 3,
+    lines: [{ m: m1, b: Rval(b1), label: 'd₁' }, { m: m2, b: Rval(b2), label: 'd₂' }],
+    points: [{ x: Sx, y: Sy, label: 'S' }, { x: P1, y: 0, label: 'P₁' }, { x: P2, y: 0, label: 'P₂' }],
+    unit: 'cm',
+  };
+
+  const correct = `${frNum(aire)} cm&sup2;`;
+  const cands = [
+    { text: `${frNum(base * haut)} cm&sup2;`, why: `Tu as oublié de diviser par 2 : l'aire d'un triangle est <span class="${M}">base &times; hauteur / 2</span>.` },
+    { text: `${frNum(Math.abs(Rval(b1) - Rval(b2)) * Math.abs(Sx) / 2)} cm&sup2;`, why: `Tu as utilisé les <em>ordonnées</em> à l'origine. Le triangle est formé avec l'axe des ${mth('x')} : sa base est le segment entre les deux <em>zéros</em> ${mth('P₁')} et ${mth('P₂')}.` },
+    { text: `${frNum(base + haut)} cm&sup2;`, why: `L'aire est un produit de la base par la hauteur, pas une somme.` },
+    { text: `${frNum(base * base / 2)} cm&sup2;`, why: `La hauteur du triangle est l'ordonnée du point d'intersection (<span class="${M}">${frNum(haut)}</span>), et non la mesure de la base.` },
+  ];
+  return mcq('Expert',
+    `Sachant que le plan cartésien ci-dessous est gradué en centimètres, détermine l'aire du triangle formé par l'axe des ${mth('x')} et les deux droites suivantes :<br>${mth('d<sub>1</sub> : ' + eq1)} et ${mth('d<sub>2</sub> : ' + eq2)}.`,
+    correct,
+    `Les deux droites se coupent en <span class="${M}">S ${pt(Sx, Sy)}</span>. Leurs zéros sont <span class="${M}">P₁ ${pt(P1, 0)}</span> et <span class="${M}">P₂ ${pt(P2, 0)}</span>, donc la base du triangle mesure <span class="${M}">${frNum(base)}</span> cm et sa hauteur, l'ordonnée de <span class="${M}">S</span>, mesure <span class="${M}">${frNum(haut)}</span> cm. L'aire vaut <span class="${M}">${frNum(base)} &times; ${frNum(haut)} / 2 = ${frNum(aire)}</span> cm&sup2;.`,
+    cands,
+    i => ({ text: `${frNum(aire + i)} cm&sup2;`, why: `Cette valeur ne correspond pas à <span class="${M}">base &times; hauteur / 2</span>.` }),
+    { graph }
+  );
+}
+
+// ==== config-ch7.js ====
+// ============================================================
+// config-ch7.js — Chapitre 7, Géométrie analytique (SN4)
+// ============================================================
+const CONFIG = {
+  eyebrow: 'Mathématique · Secondaire 4 · Séquence Sciences naturelles',
+  title: 'Géométrie analytique',
+  subtitle: "30 questions tirées au hasard dans 47 générateurs.",
+  theme: {
+    board:      '#22384a',   // ardoise bleu-acier
+    boardDark:  '#172836',
+    boardLight: '#31536b',
+    chalkWhite: '#f4f7f8',
+    chalkYellow:'#ffd45e',   // points, étapes complétées
+    chalkBlue:  '#79d2e6',   // droites et courbes
+    tray:       '#7a8b96',
+  },
+  security: {
+    enabled: true,
+    rotation: 'weekly',
+    seed: 'sn4-ch7-geometrie-analytique',
+    teacherPin: '4127',
+  },
+};
+
+// ============================================================
+// BASSINS — 47 générateurs pour 30 questions tirées.
+// Chaque rechargement du fichier retire un nouveau sous-ensemble sans
+// remise : la répartition par palier reste fixe, la sélection varie.
+// ============================================================
+const POOLS = {
+  'Facile': [
+    () => f1_pente2pts(),          // pente à partir de 2 points
+    () => f2_y0x0(),               // valeur initiale et abscisse à l'origine
+    () => f3_sensVariation(),      // signe de la pente -> sens de variation
+    () => f4_tableContexte(),      // règle depuis une table de valeurs contextualisée
+    () => f5_foncVersGen(),        // fonctionnelle -> générale
+    () => f6_genVersFonc(),        // générale -> fonctionnelle
+    () => f7_lectureRegle(),       // lecture de graphique
+    () => f8_distanceSimple(),     // distance, triplet pythagoricien
+    () => f9_milieu(),             // point milieu
+  ],
+  'Moyen': [
+    () => m1_imageDeK(),           // f(k) à partir de 2 points
+    () => m2_preimage(),           // x associé à une image donnée
+    () => m3_foncVersSym(),        // fonctionnelle -> symétrique
+    () => m4_symVersFonc(),        // symétrique -> fonctionnelle
+    () => m5_paramsSym(),          // paramètres de la forme symétrique
+    () => m6_paramsGen(),          // paramètres de la forme générale
+    () => m7_positionRelative(),   // position relative, deux formes différentes
+    () => m8_quatrePoints(),       // position relative à partir de 4 points
+    () => m9_distanceRadical(),    // distance en radical simplifié
+    () => m10_erreurJulie(),       // détection d'erreur
+    () => m11_intersectionFonc(),  // point d'intersection par comparaison
+    () => m12_signeFonction(),     // signe de la fonction
+    () => m13_association(),       // association 4 droites <-> équation
+  ],
+  'Avancé': [
+    () => a1_paralleleParPoint(),      // parallèle passant par un point
+    () => a2_perpendiculaireParPoint(),// perpendiculaire passant par un point
+    () => a3_interGenSym(),            // intersection générale + symétrique
+    () => a4_interDeuxPaires(),        // intersection, 2 points par droite
+    () => a5_natureTriangle(),         // nature d'un triangle
+    () => a6_perimetreTriangle(),      // périmètre d'un triangle
+    () => a7_natureQuad(),             // nature d'un quadrilatère
+    () => a8_kDistance(),              // k tel que d(A,B) = mesure donnée
+    () => a9_kParalleles(),            // k pour le parallélisme
+    () => a10_memeAbscisse(),          // parallèle, même abscisse à l'origine
+    () => a11_memeOrdonnee(),          // perpendiculaire, même ordonnée à l'origine
+    () => a12_chaletsPuits(),          // contexte : chalets et puits
+    () => a13_aireHauteur(),           // aire via le pied de la hauteur
+  ],
+  'Expert': [
+    () => e1_penteDeduite(),         // pente avec coordonnée à déduire
+    () => e2_perpGrandeEchelle(),    // perpendiculaires à grande échelle
+    () => e3_frontiereVS(),          // droite frontière entre deux zones
+    () => e4_angleTriangle(),        // mesure d'un angle par trigonométrie
+    () => e5_trianglesSemblables(),  // similitude, mesure manquante
+    () => e6_rectangleIsocele(),     // rectangle ET isocèle : justification
+    () => e7_losangePasCarre(),      // losange mais pas carré
+    () => e8_reneParallelogramme(),  // parallélogramme mais pas rectangle
+    () => e9_aireTrapeze(),          // aire d'un trapèze
+    () => e10_avionHudson(),         // trajectoires perpendiculaires, quai
+    () => e11_sommetsCarre(),        // sommets manquants d'un carré
+    () => e12_aireIntersection(),    // aire d'un triangle, plan en cm
+  ],
+};
+
+const TIER_COUNTS = { 'Facile': 6, 'Moyen': 8, 'Avancé': 8, 'Expert': 8 };
+const TIER_ORDER = ['Facile', 'Moyen', 'Avancé', 'Expert'];
+
+// Pioche `count` générateurs distincts (sans remise) dans un bassin, puis les exécute.
+function drawFromPool(pool, count){
+  const indices = pool.map((_, i) => i);
+  shuffle(indices);
+  return indices.slice(0, Math.min(count, pool.length)).map(i => pool[i]());
+}
+
+function buildQuestions(){
+  let all = [];
+  TIER_ORDER.forEach(tier => {
+    all = all.concat(drawFromPool(POOLS[tier], TIER_COUNTS[tier]));
+  });
+  return all;
+}
+
+// ==== assets/engine.js ====
+// ============================================================
+// MOTEUR GÉNÉRIQUE — ne pas modifier pour un usage normal.
+// (Identique d'un chapitre à l'autre : escalier de progression,
+// déroulement question par question, notation, correction détaillée,
+// bouton de régénération, nom de l'élève, impression/export PDF.)
+// ============================================================
+
+const TIER_CLASS = { 'Facile':'tier-facile', 'Moyen':'tier-moyen', 'Avancé':'tier-avance', 'Expert':'tier-expert' };
+
+const state = {
+  screen: 'locked', // 'locked' | 'intro' | 'quiz' | 'results'
+  questions: [],
+  answers: [],
+  current: 0,
+  confirmFinish: false,
+  studentName: '',
+  finishedAt: null,
+  unlockError: false,
+  teacherPanelOpen: false,
+  teacherPinError: false,
+  revealedPassword: null,
+};
+
+function totalQuestionCount(){
+  return Object.values(TIER_COUNTS).reduce((a,b)=>a+b, 0);
+}
+
+function applyTheme(){
+  const root = document.documentElement.style;
+  const t = CONFIG.theme;
+  root.setProperty('--board', t.board);
+  root.setProperty('--board-dark', t.boardDark);
+  root.setProperty('--board-light', t.boardLight);
+  root.setProperty('--chalk-white', t.chalkWhite);
+  root.setProperty('--chalk-yellow', t.chalkYellow);
+  root.setProperty('--chalk-blue', t.chalkBlue);
+  root.setProperty('--tray-wood', t.tray);
+}
+
+function renderHero(){
+  document.title = CONFIG.title + ' — Révision interactive';
+  document.getElementById('hero-eyebrow').textContent = CONFIG.eyebrow;
+  document.getElementById('hero-title').textContent = CONFIG.title;
+  document.getElementById('hero-subtitle').textContent = CONFIG.subtitle;
+}
+
+// Rappel compact du chapitre et du programme, répété sur chaque écran
+// (question, score, correction) — pas seulement dans le bandeau d'en-tête,
+// qui disparaît dès qu'on défile la page.
+function contextLabel(){
+  return `<div class="q-context">${CONFIG.title} <span class="ctx-dot">·</span> ${CONFIG.eyebrow}</div>`;
+}
+
+function startNewTest(){
+  const input = document.getElementById('student-name-input');
+  if(input) state.studentName = input.value.trim();
+  state.questions = buildQuestions();
+  state.answers = new Array(state.questions.length).fill(null);
+  state.current = 0;
+  state.confirmFinish = false;
+  state.finishedAt = null;
+  state.screen = 'quiz';
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ---------- Rendu : escalier de progression ----------
+function renderStaircase(){
+  const n = state.questions.length;
+  let html = '<div class="staircase" role="tablist" aria-label="Progression du test">';
+  for(let i=0;i<n;i++){
+    const answered = state.answers[i] !== null;
+    const isCurrent = i === state.current && state.screen==='quiz';
+    const lift = Math.round(i * (24/Math.max(n,1)) * 1.6);
+    html += `<button class="step-marker ${answered?'is-answered':''} ${isCurrent?'is-current':''}"
+      style="transform: translateY(${-lift}px)"
+      data-action="goto-step" data-idx="${i}"
+      title="Question ${i+1}${answered?' — répondue':''}"
+      aria-label="Aller à la question ${i+1}"></button>`;
+  }
+  html += '</div>';
+  return html;
+}
+
+// ---------- Rendu : corps d'une question (énoncé + graphique(s)) ----------
+function renderQuestionStatement(q){
+  let html = `<div class="q-tier ${TIER_CLASS[q.tier]||''}">${q.tier}</div>`;
+  html += `<div class="q-prompt">${q.prompt}</div>`;
+  if(q.graph){
+    html += `<div class="graph-frame">${stepGraphSVG(q.graph)}</div>`;
+  }
+  if(q.graphs){
+    html += `<div class="graph-row">` + q.graphs.map(g =>
+      `<div class="graph-frame graph-frame-small"><div class="graph-label">${g.label}</div>${stepGraphSVG(g)}</div>`
+    ).join('') + `</div>`;
+  }
+  return html;
+}
+
+function letterFor(i){ return ['A','B','C','D'][i]; }
+
+// ---------- Écran : verrouillage par mot de passe ----------
+function renderLocked(){
+  const sec = CONFIG.security;
+  const rotationLabel = sec.rotation === 'daily' ? "aujourd'hui" : 'cette semaine';
+
+  let teacherHtml = '';
+  if(!state.teacherPanelOpen){
+    teacherHtml = `<button class="link-finish" data-action="toggle-teacher">Enseignant·e ? Afficher le mot de passe de ${rotationLabel}</button>`;
+  } else if(state.revealedPassword){
+    teacherHtml = `
+      <div class="teacher-panel">
+        <p class="teacher-reveal">Mot de passe de ${rotationLabel} : <strong>${state.revealedPassword}</strong></p>
+        <p class="teacher-note">Il changera automatiquement à la prochaine période (${sec.rotation === 'daily' ? 'demain' : 'lundi prochain'}).</p>
+      </div>`;
+  } else {
+    teacherHtml = `
+      <div class="teacher-panel">
+        <label class="name-label" for="teacher-pin-input">NIP enseignant·e</label>
+        <input type="password" id="teacher-pin-input" class="name-input" placeholder="NIP" autocomplete="off">
+        ${state.teacherPinError ? '<p class="finish-warning">NIP incorrect.</p>' : ''}
+        <button class="btn btn-ghost" data-action="reveal-password">Afficher</button>
+      </div>`;
+  }
+
+  return `
+    <div class="card intro-card">
+      ${contextLabel()}
+      <h2>Accès protégé</h2>
+      <p class="lock-intro">Entre le mot de passe fourni par ton enseignant·e pour accéder au test. Il change automatiquement ${sec.rotation === 'daily' ? 'chaque jour' : 'chaque semaine'}.</p>
+      <label class="name-label" for="unlock-input">Mot de passe</label>
+      <input type="text" id="unlock-input" class="name-input" placeholder="Mot de passe" autocomplete="off">
+      ${state.unlockError ? '<p class="finish-warning">Mot de passe incorrect. Vérifie auprès de ton enseignant·e.</p>' : ''}
+      <button class="btn btn-primary btn-large" data-action="unlock">Déverrouiller</button>
+      ${teacherHtml}
+    </div>
+  `;
+}
+
+// ---------- Écran : introduction ----------
+function renderIntro(){
+  const n = totalQuestionCount();
+  return `
+    <div class="card intro-card">
+      ${contextLabel()}
+      <h2>Avant de commencer</h2>
+      <ul class="intro-list">
+        <li>${n} questions à difficulté progressive : <strong>Facile → Moyen → Avancé → Expert</strong>.</li>
+        <li>Réponds à chaque question, puis passe à la suivante. Aucune correction n'est révélée en cours de route.</li>
+        <li>À la fin, tu obtiens une note sur ${n} et une correction détaillée pour chaque question.</li>
+        <li>Tu peux naviguer librement entre les questions grâce à l'escalier en haut de l'écran.</li>
+      </ul>
+      <label class="name-label" for="student-name-input">Nom (optionnel — apparaît sur ton résultat imprimé)</label>
+      <input type="text" id="student-name-input" class="name-input" placeholder="Ton nom" value="${state.studentName.replace(/"/g,'&quot;')}" autocomplete="off">
+      <button class="btn btn-primary btn-large" data-action="start">Commencer le test</button>
+    </div>
+  `;
+}
+
+// ---------- Écran : quiz ----------
+function renderQuiz(){
+  const i = state.current;
+  const q = state.questions[i];
+  const selected = state.answers[i];
+  const n = state.questions.length;
+
+  let optionsHtml = '<div class="options">';
+  q.options.forEach((opt, idx) => {
+    const isSelected = selected === idx;
+    optionsHtml += `
+      <button class="option ${isSelected?'is-selected':''}" data-action="select" data-idx="${idx}">
+        <span class="option-letter">${letterFor(idx)}</span>
+        <span class="option-text">${opt}</span>
+      </button>`;
+  });
+  optionsHtml += '</div>';
+
+  const isLast = i === n-1;
+  const unansweredCount = state.answers.filter(a=>a===null).length;
+
+  let finishWarning = '';
+  if(state.confirmFinish){
+    finishWarning = `<p class="finish-warning">Il reste ${unansweredCount} question(s) sans réponse. Clique à nouveau pour confirmer et voir ton résultat.</p>`;
+  }
+
+  return `
+    <div class="card quiz-card">
+      <div class="q-header">
+        ${contextLabel()}
+        <span class="q-count">Question ${i+1} / ${n}</span>
+      </div>
+      ${renderQuestionStatement(q)}
+      ${optionsHtml}
+      ${finishWarning}
+      <div class="quiz-nav">
+        <button class="btn btn-ghost" data-action="prev" ${i===0?'disabled':''}>◀ Précédente</button>
+        ${isLast
+          ? `<button class="btn btn-primary" data-action="finish">Terminer et voir mon résultat</button>`
+          : `<button class="btn btn-primary" data-action="next">Suivante ▶</button>`}
+      </div>
+      ${!isLast ? `<button class="link-finish" data-action="finish">Terminer maintenant et voir mon résultat</button>` : ''}
+    </div>
+  `;
+}
+
+// ---------- Écran : résultats ----------
+function computeScore(){
+  let score = 0;
+  state.questions.forEach((q,i)=>{ if(state.answers[i]===q.correctIndex) score++; });
+  return score;
+}
+
+function tierMessage(score, total){
+  const pct = score/total;
+  if(pct>=0.9) return "Excellent ! Tu maîtrises très bien la matière.";
+  if(pct>=0.7) return "Bien joué. Quelques notions méritent encore un peu de pratique.";
+  if(pct>=0.5) return "Bon départ. Relis attentivement les explications ci-dessous pour consolider tes acquis.";
+  return "C'est un bon point de départ pour réviser. Prends le temps de lire chaque explication ci-dessous avant de retenter le test.";
+}
+
+function renderResultsHeader(){
+  const score = computeScore();
+  const n = state.questions.length;
+  if(!state.finishedAt) state.finishedAt = new Date();
+  const dateStr = state.finishedAt.toLocaleDateString('fr-CA');
+  const nameLine = state.studentName
+    ? `<p class="score-student">${state.studentName} <span class="ctx-dot">·</span> ${dateStr}</p>`
+    : `<p class="score-student">${dateStr}</p>`;
+  return `
+    <div class="card score-card">
+      ${contextLabel()}
+      ${nameLine}
+      <div class="score-value">${score} <span class="score-total">/ ${n}</span></div>
+      <p class="score-message">${tierMessage(score, n)}</p>
+      <div class="score-actions">
+        <button class="btn btn-primary" data-action="regenerate">Générer un nouveau test</button>
+        <button class="btn btn-ghost" data-action="print">🖨️ Imprimer / Exporter en PDF</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderCorrectionItem(q, idx){
+  const selected = state.answers[idx];
+  const correct = q.correctIndex;
+  const isCorrect = selected === correct;
+  const answered = selected !== null;
+
+  let optionsHtml = '<div class="options review">';
+  q.options.forEach((opt, oi) => {
+    let cls = 'option review-option';
+    let mark = '';
+    if(oi===correct){ cls += ' is-correct'; mark = '<span class="mark mark-correct">✔</span>'; }
+    if(answered && oi===selected && oi!==correct){ cls += ' is-wrong'; mark = '<span class="mark mark-wrong">✘</span>'; }
+    optionsHtml += `
+      <div class="${cls}">
+        <span class="option-letter">${letterFor(oi)}</span>
+        <span class="option-text">${opt}</span>
+        ${mark}
+      </div>`;
+  });
+  optionsHtml += '</div>';
+
+  let explanationHtml = '<div class="explanation">';
+  if(!answered){
+    explanationHtml += `<p class="explanation-note">Tu n'as pas répondu à cette question.</p>`;
+  } else if(!isCorrect){
+    explanationHtml += `<p class="explanation-note explanation-wrong"><strong>Pourquoi ta réponse (${letterFor(selected)}) était incorrecte :</strong> ${q.whys[selected]}</p>`;
+  }
+  explanationHtml += `<p class="explanation-note explanation-right"><strong>Explication :</strong> ${q.whys[correct]}</p>`;
+  explanationHtml += '</div>';
+
+  return `
+    <div class="card correction-item ${isCorrect?'result-ok':'result-ko'}">
+      <div class="correction-head">
+        <span class="q-tier ${TIER_CLASS[q.tier]||''}">${q.tier}</span>
+        <span class="q-count">Question ${idx+1}</span>
+        <span class="result-badge">${isCorrect ? '✔ Correct' : (answered ? '✘ Incorrect' : '— Non répondu')}</span>
+      </div>
+      <div class="q-prompt">${q.prompt}</div>
+      ${q.graph ? `<div class="graph-frame">${stepGraphSVG(q.graph)}</div>` : ''}
+      ${q.graphs ? `<div class="graph-row">` + q.graphs.map(g => `<div class="graph-frame graph-frame-small"><div class="graph-label">${g.label}</div>${stepGraphSVG(g)}</div>`).join('') + `</div>` : ''}
+      ${optionsHtml}
+      ${explanationHtml}
+    </div>
+  `;
+}
+
+function renderResults(){
+  let html = renderResultsHeader();
+  html += '<div class="correction-list">';
+  state.questions.forEach((q, idx) => { html += renderCorrectionItem(q, idx); });
+  html += '</div>';
+  html += `<div class="regenerate-footer">
+    <button class="btn btn-primary btn-large" data-action="regenerate">Générer un nouveau test</button>
+    <button class="btn btn-ghost btn-large" data-action="print">🖨️ Imprimer / Exporter en PDF</button>
+  </div>`;
+  return html;
+}
+
+// ---------- Rendu principal ----------
+function render(){
+  const root = document.getElementById('app-root');
+  const staircaseSlot = document.getElementById('staircase-slot');
+  staircaseSlot.style.display = state.screen === 'quiz' ? '' : 'none';
+  staircaseSlot.innerHTML = state.screen === 'quiz' ? renderStaircase() : '';
+
+  if(state.screen === 'locked') root.innerHTML = renderLocked();
+  else if(state.screen === 'intro') root.innerHTML = renderIntro();
+  else if(state.screen === 'quiz') root.innerHTML = renderQuiz();
+  else root.innerHTML = renderResults();
+}
+
+// ---------- Délégation d'évènements ----------
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.getAttribute('data-action');
+  const idx = el.hasAttribute('data-idx') ? parseInt(el.getAttribute('data-idx'), 10) : null;
+
+  switch(action){
+    case 'unlock': {
+      const input = document.getElementById('unlock-input');
+      const entered = (input ? input.value : '').trim().toUpperCase();
+      const sec = CONFIG.security;
+      const expected = currentPassword(sec.seed, sec.rotation).code;
+      if(entered === expected){
+        state.screen = 'intro';
+        state.unlockError = false;
+        render();
+        window.scrollTo({top:0, behavior:'smooth'});
+      } else {
+        state.unlockError = true;
+        render();
+      }
+      break;
+    }
+    case 'toggle-teacher':
+      state.teacherPanelOpen = true;
+      state.revealedPassword = null;
+      state.teacherPinError = false;
+      render();
+      break;
+    case 'reveal-password': {
+      const pinInput = document.getElementById('teacher-pin-input');
+      const enteredPin = (pinInput ? pinInput.value : '').trim();
+      if(enteredPin === CONFIG.security.teacherPin){
+        const sec = CONFIG.security;
+        state.revealedPassword = currentPassword(sec.seed, sec.rotation).code;
+        state.teacherPinError = false;
+      } else {
+        state.teacherPinError = true;
+      }
+      render();
+      break;
+    }
+    case 'start':
+      startNewTest();
+      break;
+    case 'regenerate':
+      startNewTest();
+      break;
+    case 'select':
+      state.answers[state.current] = idx;
+      state.confirmFinish = false;
+      render();
+      break;
+    case 'next':
+      if(state.current < state.questions.length-1){ state.current++; state.confirmFinish=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+      break;
+    case 'prev':
+      if(state.current > 0){ state.current--; state.confirmFinish=false; render(); window.scrollTo({top:0, behavior:'smooth'}); }
+      break;
+    case 'goto-step':
+      state.current = idx;
+      state.confirmFinish = false;
+      render();
+      window.scrollTo({top:0, behavior:'smooth'});
+      break;
+    case 'print':
+      window.print();
+      break;
+    case 'finish': {
+      const unanswered = state.answers.filter(a=>a===null).length;
+      if(unanswered>0 && !state.confirmFinish){
+        state.confirmFinish = true;
+        render();
+      } else {
+        state.finishedAt = new Date();
+        state.screen = 'results';
+        render();
+        window.scrollTo({top:0, behavior:'smooth'});
+      }
+      break;
+    }
+  }
+});
+
+// Permet de valider avec la touche Entrée dans les champs de mot de passe
+document.addEventListener('keydown', (e) => {
+  if(e.key !== 'Enter') return;
+  if(e.target && e.target.id === 'unlock-input'){
+    document.querySelector('[data-action="unlock"]').click();
+  } else if(e.target && e.target.id === 'teacher-pin-input'){
+    document.querySelector('[data-action="reveal-password"]').click();
+  }
+});
+
+// ---------- Démarrage ----------
+if(!CONFIG.security || !CONFIG.security.enabled){
+  state.screen = 'intro';
+}
+applyTheme();
+renderHero();
+render();
+
+</script>
+</body>
+</html>
